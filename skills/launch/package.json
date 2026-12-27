@@ -1,0 +1,15 @@
+{
+  "name": "launch-skill-runtime",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Pinned runtime for the launch skill. Installed on first use by `node scripts/launch.mjs setup`.",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "dependencies": {
+    "@xterm/headless": "6.0.0",
+    "hyperframes": "0.10.79",
+    "puppeteer-core": "25.10.0"
+  }
+}

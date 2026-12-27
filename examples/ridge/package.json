@@ -1,0 +1,11 @@
+{
+  "name": "ridge-demo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Turns a CSV into a ridgeline chart and points at the row that does not fit.",
+  "type": "module",
+  "bin": { "ridge": "ridge.mjs" },
+  "scripts": { "start": "node ridge.mjs trams.csv", "test": "node --test" },
+  "engines": { "node": ">=20" },
+  "license": "MIT"
+}

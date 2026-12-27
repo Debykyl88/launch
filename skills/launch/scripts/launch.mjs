@@ -1,0 +1,187 @@
+#!/usr/bin/env node
+import { existsSync, mkdirSync } from 'node:fs';
+import { join, relative, resolve } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { parseArgs } from 'node:util';
+import { SKILL, VERSION, Stop, findChrome, hyperframesVersion, readJson, round, run, write, writeJson } from './lib/util.mjs';
+
+const HELP = `launch ${VERSION}: a launch film your repository can prove
+
+  launch setup                       install the pinned runtime (once)
+  launch doctor                      what works on this machine
+  launch scan <repo>                 read a repository without running it
+  launch new <repo> [--audience <who>] [--duration <s>]
+                                     start a workspace in <repo>/launch
+  launch plan                        what filming would run, and a digest of it
+  launch shoot --approve <digest>    film the takes in demo.json (--yes: it is your own code)
+         [--retake <id>|all]         film one again; the old take is moved, not deleted
+  launch import <id> <file> [--by <who>] [--licence <text>] [--note <text>]
+                                     use your own recording, .cast or screenshot
+  launch sheet [--format f] [--phone] [--at 0.1,0.9]
+                                     a contact sheet from the cut, in seconds
+  launch cut   [--format f] [--force]
+                                     write the HyperFrames project to cut/<format>
+  launch check [--format f]          proof, framing, text size, hashes, secrets
+  launch render [--format f] [--draft] [--fps n]
+                                     formats: wide, vertical, loop, all
+  launch verify                      run the demo again: is the film still true?
+  launch report                      write report.html
+
+Run it inside the workspace, or pass --dir <workspace>.`;
+
+const { values: o, positionals: [command, ...args] } = parseArgs({
+  allowPositionals: true,
+  options: {
+    dir: { type: 'string' }, format: { type: 'string' }, audience: { type: 'string' }, duration: { type: 'string' }, approve: { type: 'string' }, yes: { type: 'boolean' },
+    retake: { type: 'string', multiple: true }, by: { type: 'string' }, note: { type: 'string' }, licence: { type: 'string' }, phone: { type: 'boolean' }, at: { type: 'string' }, force: { type: 'boolean' },
+    draft: { type: 'boolean' }, fps: { type: 'string' }, json: { type: 'boolean' }, help: { type: 'boolean', short: 'h' }, version: { type: 'boolean' },
+  },
+});
+
+function workspace() {
+  const from = resolve(o.dir ?? '.');
+  for (const d of [from, join(from, 'launch')]) if (existsSync(join(d, 'demo.json'))) return d;
+  throw new Stop('no workspace here', 'Run `launch new <repo>`, or pass --dir <workspace>.');
+}
+const formats = (ws) => {
+  const f = o.format ?? 'wide';
+  if (f !== 'all') return f.split(',');
+  const film = readJson(join(ws, 'film.json'));
+  return ['wide', ...(film.loop ? ['loop'] : []), ...(film.vertical !== false ? ['vertical'] : [])];
+};
+const say = (s) => console.log(s);
+const near = (p) => relative(process.cwd(), p) || '.';
+const print = (value, text) => console.log(o.json ? JSON.stringify(value, null, 2) : text);
+
+const commands = {
+  setup() {
+    const [a, b] = process.versions.node.split('.').map(Number);
+    if (a < 22 || (a === 22 && b < 19)) throw new Stop(`Node ${process.versions.node} is too old`, 'HyperFrames needs Node 22.19 or newer.');
+    const r = spawnSync('npm', ['ci', '--omit=dev', '--no-fund', '--no-audit'], { cwd: SKILL, stdio: 'inherit', env: { ...process.env, PUPPETEER_SKIP_DOWNLOAD: '1' }, shell: process.platform === 'win32' });
+    if (r.status !== 0) throw new Stop('npm could not install the runtime', `Run \`npm ci\` in ${SKILL} and read its message.`);
+    return commands.doctor();
+  },
+  doctor() {
+    const has = (c, a) => { try { return run(c, a).status === 0; } catch { return false; } };
+    const rows = [
+      ['Runtime (HyperFrames ' + hyperframesVersion() + ')', existsSync(join(SKILL, 'node_modules/hyperframes')), 'launch setup'],
+      ['Chrome or Chromium', Boolean(findChrome()), 'install Chrome, or set LAUNCH_CHROME to its path'],
+      ['ffmpeg and ffprobe', has('ffmpeg', ['-version']) && has('ffprobe', ['-version']), 'install FFmpeg'],
+      ['Terminal takes (python3, bash)', process.platform !== 'win32' && has('python3', ['-V']) && has('bash', ['--version']), process.platform === 'win32' ? 'use WSL, or import a .cast file' : 'install python3 and bash'],
+      ['Network cut off while filming', process.platform === 'linux' && has('unshare', ['--map-current-user', '-n', 'true']), 'optional: only Linux with user namespaces has it', true],
+    ];
+    for (const [name, ok, fix, optional] of rows) console.log(`${ok ? 'ok      ' : optional ? 'without ' : 'missing '} ${name}${ok ? '' : `: ${fix}`}`);
+    if (rows.some(([, ok, , optional]) => !ok && !optional)) process.exitCode = 1;
+  },
+  async scan() {
+    const { scan, printScan } = await import('./lib/scan.mjs');
+    const s = scan(args[0] ?? '.');
+    print(s, printScan(s));
+  },
+  async new() {
+    const { scan } = await import('./lib/scan.mjs');
+    const s = scan(args[0] ?? '.'), ws = o.dir ? resolve(o.dir) : join(s.repo, 'launch');
+    if (existsSync(join(ws, 'film.json'))) throw new Stop(`${near(ws)} already has a film`, 'Edit it, or pass --dir for another workspace.');
+    mkdirSync(ws, { recursive: true });
+    const seconds = Number(o.duration ?? 25);
+    writeJson(join(ws, 'pitch.json'), {
+      audience: o.audience ?? 'someone who just opened the README', problem: '', action: '', result: '',
+      openings: [{ line: '', firstFrame: '', clarity: 0, visual: 0, provable: 0 }, { line: '', firstFrame: '', clarity: 0, visual: 0, provable: 0 }], chosen: 0, why: '', close: '',
+    });
+    writeJson(join(ws, 'demo.json'), { repo: relative(ws, s.repo) || '.', setup: [], takes: {} });
+    writeJson(join(ws, 'film.json'), { title: s.name, promise: '', length: { wide: [Math.max(5, seconds - 5), seconds + 5] }, look: {}, scenes: [], loop: { scenes: [] } });
+    write(join(ws, '.gitignore'), 'cut/*/assets/\ncut/*/.hyperframes/\nout/.*\nout/sheet-*\ntakes/_outtakes/\n');
+    console.log(`${near(ws)} is ready.\n  pitch.json  two openings, and why one won\n  demo.json   what to film\n  film.json   the script: scenes, words, camera\nFormats of all three: ${join(SKILL, 'references')}`);
+  },
+  async plan() {
+    const { planShoot, printPlan } = await import('./lib/shoot.mjs');
+    const p = planShoot(workspace());
+    print({ commands: p.commands, read: p.read, risks: p.risks, digest: p.digest, isolated: p.isolated }, printPlan(p));
+  },
+  async shoot() {
+    const { shoot } = await import('./lib/shoot.mjs');
+    const { takesPrint, loadTake } = await import('./lib/takes.mjs');
+    const ws = workspace(), r = await shoot(ws, { approve: o.approve, yes: o.yes, retake: o.retake, say });
+    if (!r.filmed.length) say('Nothing to film: every take is here. Use --retake <id> to film one again.');
+    for (const id of r.filmed) { const t = await loadTake(ws, id); say(`sealed   ${id}  ${round(t.duration, 1)} s${t.meta.secrets.length ? `  POSSIBLE SECRET: ${t.meta.secrets.join(', ')}` : ''}`); }
+    say(`takes    ${takesPrint(ws)}`);
+  },
+  async import() {
+    const { importTake, setAside } = await import('./lib/takes.mjs');
+    const [id, file] = args, ws = workspace();
+    if (!id || !file) throw new Stop('launch import needs a take name and a file');
+    if (o.retake) setAside(ws, id);
+    const m = await importTake(ws, id, resolve(file), { from: o.by, note: o.note, licence: o.licence });
+    say(`sealed   ${id}  ${m.size?.join(' x ') ?? 'terminal'}${m.duration ? `, ${round(m.duration, 1)} s` : ''}, marked as supplied`);
+  },
+  async cut() {
+    const { cut } = await import('./lib/cut.mjs');
+    const ws = workspace();
+    for (const f of formats(ws)) {
+      const c = await cut(ws, f, { force: o.force });
+      say(`${near(c.dir)}  ${c.duration} s, ${c.scenes.length} scenes${c.pending.length ? `, ${c.pending.length} pending` : ''}`);
+      for (const k of c.kept) say(`  kept your edits: ${k}`);
+      for (const n of c.notes) say(`  ${n}`);
+    }
+  },
+  async sheet() {
+    const { sheet } = await import('./lib/render.mjs');
+    const ws = workspace();
+    for (const f of formats(ws)) { const r = await sheet(ws, f, { at: o.at?.split(',').map(Number), phone: o.phone }); say(`${near(r.file)}  at ${r.times.join(', ')} s`); }
+  },
+  async check() {
+    const { checkFilm, checkFormat } = await import('./lib/check.mjs');
+    const ws = workspace(), all = [await checkFilm(ws)];
+    for (const f of formats(ws)) all.push(await checkFormat(ws, f));
+    if (o.json) console.log(JSON.stringify(all.map(({ cut: _, ...x }) => x), null, 2));
+    else {
+      const n = (s) => all[0].claims.filter((c) => c.status === s).length;
+      say(`words    ${n('proved')} proved, ${n('seen')} seen, ${n('voice')} narration, ${n('false') + n('unproved')} without proof`);
+      say(`takes    ${all[0].takes}, untouched since filming`.replace(/, untouched.*/, all[0].errors.some((e) => e.startsWith('takes:')) ? ', CHANGED' : ', untouched since filming'));
+      for (const f of all.slice(1)) say(`${f.format.padEnd(8)} ${f.duration} s, ${f.errors.length ? `${f.errors.length} to fix` : 'fits'}`);
+      for (const x of all) { for (const e of x.errors) say(`  fix    ${e}`); for (const w of x.warnings) say(`  note   ${w}`); }
+    }
+    if (all.some((x) => x.errors.length)) process.exitCode = 1;
+  },
+  async render() {
+    const { render } = await import('./lib/render.mjs');
+    const { report } = await import('./lib/report.mjs');
+    const ws = workspace();
+    for (const f of formats(ws)) {
+      const r = await render(ws, f, { draft: o.draft, force: o.force, fps: o.fps, say });
+      say(`${near(r.file)}  ${round(r.duration, 2)} s, ${r.width} x ${r.height}, ${round(r.bytes / 1e6, 1)} MB, every frame decodes`);
+      if (r.webp) say(`${near(r.webp)}  ${round(r.webpBytes / 1e6, 1)} MB for the README. Last and first frame match ${round(r.seam * 100, 1)}%`);
+      if (r.pending.length) say(`This is an animatic: ${r.pending.map((p) => p.take).join(', ')} still to film.`);
+    }
+    await report(ws);
+    say(`takes    ${(await import('./lib/takes.mjs')).takesPrint(ws)}\n${near(join(ws, 'report.html'))}`);
+  },
+  async verify() {
+    const { verify } = await import('./lib/verify.mjs');
+    const { report } = await import('./lib/report.mjs');
+    const ws = workspace(), v = await verify(ws, { say: o.json ? () => {} : say });
+    await report(ws, v);
+    if (o.json) console.log(JSON.stringify(v, null, 2));
+    else {
+      for (const t of v.takes) { say(`${t.status === 'same' ? 'same    ' : 'CHANGED '} ${t.id}${t.look ? `  picture ${round(t.look * 100, 1)}% alike` : ''}`); for (const l of (t.gone ?? []).slice(0, 6)) say(`    - ${l}`); for (const l of (t.came ?? []).slice(0, 6)) say(`    + ${l}`); }
+      for (const l of v.lies) say(`NOT TRUE  "${l.text}": ${l.why}`);
+      for (const c of v.claims.filter((x) => x.unchecked)) say(`unchecked  "${c.text}": ${c.unchecked}`);
+      say({ true: '\nStill true.', drifted: '\nStill true, but the output changed. Consider filming it again.', stale: '\nThe film is out of date.' }[v.verdict]);
+    }
+    if (v.verdict === 'stale') process.exitCode = 1;
+  },
+  async report() {
+    const { report } = await import('./lib/report.mjs');
+    const ws = workspace(); await report(ws); say(near(join(ws, 'report.html')));
+  },
+};
+
+if (o.version) console.log(VERSION);
+else if (o.help || !command) console.log(HELP);
+else if (!commands[command]) { console.error(`launch: no command "${command}"\n\n${HELP}`); process.exitCode = 1; } else {
+  try { await commands[command](); } catch (e) {
+    if (!(e instanceof Stop)) throw e;
+    console.error(`launch: ${e.message}${e.fix ? `\n  fix: ${e.fix}` : ''}`);
+    process.exitCode = e.code;
+  }
+}

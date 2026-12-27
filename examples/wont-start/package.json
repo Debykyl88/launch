@@ -1,0 +1,8 @@
+{
+  "name": "harbour-board",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "description": "A departures board for a small ferry harbour.",
+  "scripts": { "start": "node server.mjs" }
+}
