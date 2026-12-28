@@ -1,7 +1,7 @@
 {
   "title": "Launch",
   "promise": "A launch film your repo can prove.",
-  "made": "2026-12-28T00:32:01.574Z",
+  "made": "2026-12-28T00:43:42.022Z",
   "tools": {
     "launch": "0.1.0",
     "hyperframes": "0.10.79"
@@ -72,7 +72,7 @@
     },
     {
       "file": "launch-loop.webp",
-      "sha256": "1947089cb8a68f73d4f1af5f5ece86679f3ba9a6584336b86500e87ec0139886"
+      "sha256": "3ae94fc9aef6bfd96558856bd50294d17d4cb6921158cd2946ebcbeff7622a96"
     }
   ],
   "takes": [

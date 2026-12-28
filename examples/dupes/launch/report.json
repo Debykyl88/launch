@@ -1,13 +1,13 @@
 {
   "title": "dupes",
   "promise": "Finds the same file saved under different names.",
-  "made": "2026-12-28T00:15:09.104Z",
+  "made": "2026-12-28T00:43:32.410Z",
   "tools": {
     "launch": "0.1.0",
     "hyperframes": "0.10.79"
   },
   "takesFingerprint": "9d4191c4a0ec",
-  "verdict": "true",
+  "verdict": null,
   "claims": [
     {
       "scene": "names",
@@ -71,7 +71,7 @@
     },
     {
       "file": "launch-loop.webp",
-      "sha256": "f8f0845f8e96afea73420992f5ca83809a8e92ac4de5cbfde325f3a5e41b5f5a"
+      "sha256": "53bd4728dad458e5e600d953df3d83df725843191f42bbfde156719acce329ad"
     }
   ],
   "takes": [

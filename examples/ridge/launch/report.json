@@ -1,7 +1,7 @@
 {
   "title": "ridge",
   "promise": "One command finds the row in your CSV that does not fit.",
-  "made": "2026-12-28T00:06:35.086Z",
+  "made": "2026-12-28T00:43:51.709Z",
   "tools": {
     "launch": "0.1.0",
     "hyperframes": "0.10.79"
@@ -55,7 +55,7 @@
     },
     {
       "file": "launch-loop.webp",
-      "sha256": "d22f2c04ddea287881d2cd124234360c02de207202baac68dbf6fb1661daeb82"
+      "sha256": "9d21e97d0f973e0c66890e7f0489f2b1a18639b9b3185d2a19f6ee5582fcfa22"
     }
   ],
   "takes": [

@@ -2,6 +2,8 @@
 
 **A launch video that tells you when it stops being true.**
 
+[![Tests, and the example film checked against its code](https://github.com/leofdezzz/launch/actions/workflows/test.yml/badge.svg)](https://github.com/leofdezzz/launch/actions/workflows/test.yml)
+
 ![Launch films ridge, a small tool that turns a CSV into a chart. The camera pulls back and the film is playing in ridge's own README.](promo/out/launch-loop.webp)
 
 Launch is a skill for Claude Code, Codex and other coding agents. It runs your project, films what really happens and cuts it into a launch video you can edit. When the project changes, it tells you which sentence in the video is no longer true.
@@ -115,7 +117,7 @@ We gave Claude Code a repository it had not seen, `/launch:launch . --audience d
 - run: node skills/launch/scripts/launch.mjs verify --dir examples/ridge/launch
 ```
 
-The full job is in [.github/workflows/test.yml](.github/workflows/test.yml).
+This repository does it on every push: [.github/workflows/test.yml](.github/workflows/test.yml).
 
 ## Safety
 
@@ -131,7 +133,7 @@ The full job is in [.github/workflows/test.yml](.github/workflows/test.yml).
 - Text inside a supplied video cannot be read, so claims about it are marked "seen by a person" and `verify` cannot check them.
 - `verify` tests the claims and compares pictures. It does not judge whether the film is still a good one.
 - Demos that call a live service, or print something different every time, need fixed data or `volatile` patterns.
-- Tested on Linux only. macOS and WSL should work and have not been tried.
+- Tested on Linux only, here and on GitHub's runners. macOS and WSL should work and have not been tried.
 
 ## Reproduce this repository's own film
 

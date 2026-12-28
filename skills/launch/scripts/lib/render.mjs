@@ -23,14 +23,19 @@ export async function render(ws, format, { draft = false, force = false, say = (
   if (format === 'loop') {
     result.seam = seam(out).ssim;
     result.webp = join(outDir, name.replace('.mp4', '.webp'));
-    // GitHub shows an animated image in a README from the repo itself; an MP4 there is only a link.
-    for (const [w, q, f] of [[1200, 72, 20], [1080, 64, 20], [960, 58, 15], [800, 50, 12]]) {
-      ffmpeg(['-i', out, '-vf', `fps=${f},scale=${w}:-2:flags=lanczos`, '-c:v', 'libwebp_anim', '-quality', String(q), '-compression_level', '4', '-loop', '0', '-an', result.webp]);
-      result.webpBytes = statSync(result.webp).size;
-      if (result.webpBytes < 5_000_000) break;
-    }
+    result.webpBytes = loopImage(out, result.webp);
   }
   return result;
+}
+
+/** GitHub shows an animated image in a README from the repo itself; an MP4 there is only a link. */
+export function loopImage(mp4, webp) {
+  // Below about 95, the encoder skips small differences and the last scene shows through dark ones. Give up size and frames first.
+  for (const [w, f] of [[1080, 15], [960, 15], [960, 12], [840, 12], [720, 12]]) {
+    ffmpeg(['-i', mp4, '-vf', `fps=${f},scale=${w}:-2:flags=lanczos`, '-c:v', 'libwebp_anim', '-quality', '95', '-compression_level', '4', '-loop', '0', '-an', webp]);
+    if (statSync(webp).size < 5_000_000) break;
+  }
+  return statSync(webp).size;
 }
 
 /** Quick look: stills at chosen moments, in one sheet, straight from the cut. No render needed. */
