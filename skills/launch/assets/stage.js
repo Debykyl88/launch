@@ -136,7 +136,7 @@
       }
       for (const x of texts) {
         const on = t >= x.at && t < x.until;
-        x.el.style.visibility = on ? 'visible' : 'hidden';
+        x.el.style.visibility = on ? 'inherit' : 'hidden'; // 'visible' would show through a scene that is not on screen
         [...x.el.querySelectorAll('.li')].forEach((l, i) => {
           const u = at(t, x.at + i * 0.07, x.over, 'snap');
           if (x.motion === 'rise') l.style.transform = `translateY(${(1 - u) * 105}%)`;
