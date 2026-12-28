@@ -1,6 +1,6 @@
 ---
 name: launch
-description: Makes a short launch or demo video for a software project by running it, filming what really happens and cutting it into an editable HyperFrames film, a README loop and a vertical cut. Every claim on screen is tied to a take, and the demo can be run again later to see if the film is still true. Use when someone wants a launch video, demo video, promo, trailer, README GIF or loop for a repo, CLI, library or web app; wants to change one they made with Launch ("shorten the intro", "make the result bigger", "new title"); or asks whether a demo video is out of date.
+description: Makes a short launch or demo video for a software project by running it, filming what really happens and cutting it into an editable HyperFrames film, a README loop and a vertical cut. Every claim on screen is tied to a take, and the demo can be run again later to see if the film is still true. Use when someone wants a launch video, demo video, promo, trailer, README GIF or loop for a repo, CLI, library or web app; wants to change one they made with Launch ("shorten the intro", "make the result bigger", "new title"); asks whether a demo video is out of date; or wants to know, or see, which commit broke what a demo shows.
 argument-hint: "[repo] [--audience <who>] [--duration <seconds>]"
 license: MIT
 compatibility: Node 22.19+, FFmpeg, Chrome or Chromium. Terminal takes need python3 and bash (macOS, Linux, WSL).
@@ -45,3 +45,5 @@ Edit `film.json`, then `check` and `render`. Do not film again: the takes are se
 ## Is it still true?
 
 `launch verify` runs the demo again in a clean copy, compares it with the takes and tests every claim. It exits with 1 when a sentence no longer holds, so it can sit in CI.
+
+`launch blame` answers the next question: which commit did it. It runs the same demo on older versions, each in its own temporary copy, halving the history until two neighbours differ. `--film` adds a short film of both versions side by side, and a note for the pull request. It runs the project's **older code too**, so the reading rule applies: if the history has other people's commits and the project is not trusted, say so before you run it. Then tell the user the line, the commit and what changed, and ask which one is wrong, the code or the sentence. Do not revert or rewrite either on your own. `launch blame "<words>"` asks when a line that holds today became true. Details: [references/blame.md](references/blame.md).

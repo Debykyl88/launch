@@ -22,14 +22,9 @@ export async function verify(ws, { say } = {}) {
   const scratch = mkdtempSync(join(tmpdir(), 'launch-verify-'));
   try {
     const pairs = await refilm(ws, scratch, { say });
-    const extra = (demo.volatile ?? []).map((v) => [new RegExp(toRegex(v).source, 'g'), '<varies>']);
-    const calm = (l) => [...extra, ...VOLATILE].reduce((s, [re, to]) => s.replace(re, to), l).trimEnd();
     const takes = pairs.map(([id, old, now]) => {
       if (!old) return { id, status: 'new' };
-      // Half-typed lines depend on the typing rhythm, not on the project: compare finished screens.
-      const done = (t) => t.screen ? finished(t).map(calm) : t.lines.map(calm);
-      const a = done(old), b = done(now);
-      const gone = a.filter((l) => !b.includes(l)), came = b.filter((l) => !a.includes(l));
+      const { gone, came } = differences(old, now, demo.volatile);
       const look = old.still && now.still ? round(similarity(join(old.dir, old.still), join(now.dir, now.still)), 4) : null;
       return { id, status: gone.length || came.length ? 'changed' : look !== null && look < 0.97 ? 'looks different' : 'same', gone, came, look };
     });
@@ -39,6 +34,16 @@ export async function verify(ws, { say } = {}) {
     const lies = rows.filter((r) => ['false', 'pending', 'unproved'].includes(r.status));
     return { verdict: lies.length ? 'stale' : takes.some((t) => t.status !== 'same') ? 'drifted' : 'true', takes, claims: rows, lies };
   } finally { rmSync(scratch, { recursive: true, force: true }); }
+}
+
+/** Lines only one of two takes has. Times, dates and temporary folders do not count. */
+export function differences(old, now, volatile = []) {
+  const extra = volatile.map((v) => [new RegExp(toRegex(v).source, 'g'), '<varies>']);
+  const calm = (l) => [...extra, ...VOLATILE].reduce((s, [re, to]) => s.replace(re, to), l).trimEnd();
+  // Half-typed lines depend on the typing rhythm, not on the project: compare finished screens.
+  const done = (t) => (t.screen ? finished(t) : t.lines).map((l) => [calm(l), l]);
+  const a = done(old), b = done(now), only = (x, y) => x.filter(([c]) => !y.some(([d]) => c === d)).map(([, l]) => l.trimEnd());
+  return { gone: only(a, b), came: only(b, a) };
 }
 
 function finished(take) {

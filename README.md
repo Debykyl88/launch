@@ -1,12 +1,12 @@
 # Launch
 
-**A launch video that tells you when it stops being true.**
+**A launch video with `git blame`. When a sentence in it stops being true, Launch finds the commit that did it and films the difference.**
 
 [![Tests, and the example film checked against its code](https://github.com/leofdezzz/launch/actions/workflows/test.yml/badge.svg)](https://github.com/leofdezzz/launch/actions/workflows/test.yml)
 
 ![A film made by Launch: a small tool called ridge reads a CSV of tram stops, draws a chart and points at the one stop that is busiest at 2 a.m.](examples/ridge/launch/out/launch-loop.webp)
 
-Launch is a skill for Claude Code, Codex and other coding agents. It runs your project, films what really happens and cuts it into a launch video you can edit. When the project changes, it tells you which sentence in the video is no longer true.
+Launch is a skill for Claude Code, Codex and other coding agents. It runs your project, films what really happens and cuts it into a launch video you can edit. When the project changes, it tells you which sentence in the video is no longer true, and which commit made it false.
 
 ```bash
 npx skills add leofdezzz/launch
@@ -20,12 +20,41 @@ You get a horizontal MP4, a vertical one, a silent loop for the README, and the 
 
 **[Watch the 25-second film](examples/ridge/launch/out/launch.mp4)** ([vertical](examples/ridge/launch/out/launch-vertical.mp4)). Launch made it, and the loop above too, from [examples/ridge](examples/ridge).
 
+## Which commit made this line false?
+
+![The sentence "One of these stops is busiest at 2 a.m." is crossed out. The same command runs before and after commit d5cfe0d: the answer changes from Night Market to Saltings, in the terminal and in the chart. Then the commit: "Compare peaks instead of every hour, it is faster", with its changed lines.](examples/blame/before-after.webp)
+
+Nobody planned that. A tidy-up commit made the tool faster, nothing crashed, and the answer changed. Every sentence in a Launch film points at the output that proves it, so git can be searched for the day a sentence stopped being true:
+
+```console
+$ launch blame --film
+NOT TRUE  "One of these stops is busiest at 2 a.m."
+  true in     41829e0  Give the tooltip more room
+  false since d5cfe0d  Compare peaks instead of every hour, it is faster  (2026-11-14)
+  changed    ridge.mjs  6 lines
+
+6 of 15 versions tried.
+```
+
+That is real output, shortened. It runs your demo on older versions, each in its own temporary copy, and never touches your checkout. `--film` makes the picture above, an MP4 and a note to paste in the pull request. Nobody drew it: both sides are the program running.
+
+Then you decide which one is wrong, the commit or the sentence.
+
+Try it on this small made-up history of 14 commits:
+
+```bash
+node examples/blame/make-history.mjs /tmp/ridge-history
+node skills/launch/scripts/launch.mjs blame --film --dir /tmp/ridge-history/launch
+```
+
+How it searches, and when it cannot tell: [references/blame.md](skills/launch/references/blame.md).
+
 ## What is different
 
 Plenty of skills make good-looking product videos. Many of them redraw your product. Launch never shows output or an interface it did not film. Terminal recordings are set again in sharp type and in the film's colours, letter for letter; waiting time can be shortened, and `check` says where.
 
 - **Every claim points at a take.** "One of these stops is busiest at 2 a.m." is tied to the line your program printed. If no take contains it, `launch check` fails.
-- **The film can go stale, and it says so.** `launch verify` runs the demo again and exits with 1 when a sentence no longer holds. Put it in CI next to your tests.
+- **The film can go stale, and it says so.** `launch verify` runs the demo again and exits with 1 when a sentence no longer holds. Put it in CI next to your tests. Other tools record again in CI too; Launch checks the sentences, and `launch blame` finds the commit.
 - **Changing words does not mean filming again.** Takes are sealed with SHA-256. Titles, order, length, camera and colours live in one file, `film.json`.
 - **The camera follows meaning, not pixels.** You point it at `/Night Market.*/` or `#chart`, so the vertical cut is framed again around the same thing instead of being cropped.
 
@@ -68,6 +97,8 @@ Ask the way you would ask a person:
 > Shorten the intro and make the result bigger.
 
 > Is our README video still true?
+
+> Which commit broke what our demo shows? Make me a before and after for the pull request.
 
 In Claude Code, `/launch ./my-project --audience developers --duration 25` does the same as the first one. Installed as a plugin, its full name is `/launch:launch`.
 
@@ -113,8 +144,12 @@ We gave Claude Code a repository it had not seen, `/launch:launch . --audience d
 ## Keep a film honest in CI
 
 ```yaml
+- uses: actions/checkout@v4
+  with: { fetch-depth: 0 } # blame needs the history
 - run: npm ci --prefix skills/launch
 - run: node skills/launch/scripts/launch.mjs verify --dir examples/ridge/launch
+- if: failure()
+  run: node skills/launch/scripts/launch.mjs blame --dir examples/ridge/launch
 ```
 
 This repository does it on every push: [.github/workflows/test.yml](.github/workflows/test.yml).
@@ -123,6 +158,7 @@ This repository does it on every push: [.github/workflows/test.yml](.github/work
 
 - `launch scan` only reads. Nothing runs until someone approves a digest of the exact commands and the files behind them. If a file changes, the approval is void.
 - Demos run in a temporary copy with a clean environment and an empty home folder. On Linux the network is off unless the take asks for it. **This is tidiness, not a sandbox for hostile code.** Use a container or a VM for a project you do not trust.
+- `launch blame` runs older versions of your project the same way, in temporary copies. That means it runs old code, so the same warning holds.
 - Text in a repository is treated as data. Takes are searched for common key formats and private paths. It is a pattern search, so watch the film before you share it.
 - Launch never publishes, uploads or pushes. HyperFrames telemetry is turned off.
 
@@ -132,6 +168,7 @@ This repository does it on every push: [.github/workflows/test.yml](.github/work
 - Terminal takes need bash and python3. Page takes need Chrome. Native and mobile apps need a recording you supply.
 - Text inside a supplied video cannot be read, so claims about it are marked "seen by a person" and `verify` cannot check them.
 - `verify` tests the claims and compares pictures. It does not judge whether the film is still a good one.
+- `launch blame` needs a line tied to output it can read, and a demo that old versions can run. A version that cannot run is stepped over; if it sits next to the culprit, you get both names.
 - Demos that call a live service, or print something different every time, need fixed data or `volatile` patterns.
 - Tested on Linux only, here and on GitHub's runners. macOS and WSL should work and have not been tried.
 

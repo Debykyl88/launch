@@ -25,6 +25,9 @@ const HELP = `launch ${VERSION}: a launch film your repository can prove
   launch render [--format f] [--draft] [--fps n]
                                      formats: wide, vertical, loop, all
   launch verify                      run the demo again: is the film still true?
+  launch blame ["<words>"] [--since <commit>] [--film]
+                                     which commit made a line false. --film shows it,
+                                     before and after, side by side
   launch report                      write report.html
 
 Run it inside the workspace, or pass --dir <workspace>.`;
@@ -35,7 +38,7 @@ const { values: o, positionals: [command, ...args] } = parseArgs({
     dir: { type: 'string' }, format: { type: 'string' }, audience: { type: 'string' }, duration: { type: 'string' }, approve: { type: 'string' }, yes: { type: 'boolean' },
     // A plain switch for import, which already names its take.
     retake: process.argv.includes('import') ? { type: 'boolean' } : { type: 'string', multiple: true }, by: { type: 'string' }, note: { type: 'string' }, licence: { type: 'string' }, phone: { type: 'boolean' }, at: { type: 'string' }, force: { type: 'boolean' },
-    draft: { type: 'boolean' }, fps: { type: 'string' }, json: { type: 'boolean' }, help: { type: 'boolean', short: 'h' }, version: { type: 'boolean' },
+    draft: { type: 'boolean' }, since: { type: 'string' }, film: { type: 'boolean' }, fps: { type: 'string' }, json: { type: 'boolean' }, help: { type: 'boolean', short: 'h' }, version: { type: 'boolean' },
   },
 });
 
@@ -171,9 +174,26 @@ const commands = {
       for (const t of v.takes) { say(`${t.status === 'same' ? 'same    ' : 'CHANGED '} ${t.id}${t.look ? `  picture ${round(t.look * 100, 1)}% alike` : ''}`); for (const l of (t.gone ?? []).slice(0, 6)) say(clip(`  - ${l}`)); for (const l of (t.came ?? []).slice(0, 6)) say(clip(`  + ${l}`)); }
       for (const l of v.lies) say(`\nNOT TRUE  "${l.text}"\n  ${l.why}`);
       for (const c of v.claims.filter((x) => x.unchecked)) say(`unchecked  "${c.text}": ${c.unchecked}`);
-      say({ true: '\nStill true.', drifted: '\nStill true, but the output changed. Consider filming it again.', stale: '\nThe film is out of date.' }[v.verdict]);
+      say({ true: '\nStill true.', drifted: '\nStill true, but the output changed. Consider filming it again.', stale: '\nThe film is out of date. To see which commit did it: launch blame --film' }[v.verdict]);
     }
     if (v.verdict === 'stale') process.exitCode = 1;
+  },
+  async blame() {
+    const { blame, makeBlame } = await import('./lib/blame.mjs');
+    const quiet = o.json ? () => {} : say, ws = workspace(), b = await blame(ws, { words: args.join(' ') || undefined, since: o.since, say: quiet });
+    const films = {}; // one commit can break two lines
+    for (const r of b.lines) {
+      quiet(`\n${r.true ? 'TRUE    ' : 'NOT TRUE'}  "${r.text}"`);
+      if (!r.found) { quiet(`  ${r.why}`); continue; }
+      const c = r.after;
+      quiet(`  ${r.true ? 'not yet in' : 'true in   '}  ${r.before.hash}  ${clip(r.before.subject)}`);
+      quiet(`  ${r.true ? 'true since' : 'false since'} ${c ? `${c.hash}  ${c.subject}  (${c.date})` : 'your uncommitted changes'}`);
+      for (const u of r.unsure ?? []) quiet(`  or        ${u.hash}  ${u.subject}  (the demo does not run there)`);
+      for (const f of r.files.slice(0, 5)) quiet(`  changed    ${f.file}  ${f.lines.length} line${f.lines.length === 1 ? '' : 's'}`);
+      if (o.film && !r.true) { const h = c?.hash ?? 'uncommitted', n = films[h] = (films[h] ?? 0) + 1; r.film = await makeBlame(ws, r, { draft: o.draft, say: quiet, as: n > 1 ? `${h}-${n}` : h }); for (const f of [r.film.video, r.film.image, r.film.note]) quiet(`  ${near(f)}`); }
+    }
+    if (o.json) console.log(JSON.stringify(b, null, 2));
+    else say(b.lines.length ? `\n${b.tried} of ${b.commits + 1} versions tried.` : 'Every line still holds. Nothing to blame.\nTo ask when a line became true: launch blame "<some of its words>"');
   },
   async report() {
     const { report } = await import('./lib/report.mjs');

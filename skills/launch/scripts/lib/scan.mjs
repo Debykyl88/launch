@@ -34,7 +34,7 @@ export function revision(repo, ws = join(repo, 'launch')) {
 
 /** Files a demo may use: what git tracks or would track, never env files or what we made ourselves. */
 export function repoFiles(repo, ws = join(repo, 'launch')) {
-  const own = relative(repo, ws).split('\\').join('/') + '/', made = ['takes/', 'out/', 'cut/', 'report.', 'BLOCKED.md'].map((m) => own + m);
+  const own = relative(repo, ws).split('\\').join('/') + '/', made = ['takes/', 'out/', 'cut/', 'blame/', 'report.', 'BLOCKED.md'].map((m) => own + m);
   const r = run('git', ['-C', repo, 'ls-files', '-co', '--exclude-standard', '-z']);
   const all = r.status === 0 ? r.stdout.split('\0').filter((f) => f && existsSync(join(repo, f))) : walk(repo);
   return [...new Set(all)].filter((f) => !made.some((m) => f.startsWith(m)) && !/(?:^|\/)\.env(?!\.(?:example|sample|template)$)(?:\..*)?$/.test(f) && statSync(join(repo, f)).isFile()).sort();

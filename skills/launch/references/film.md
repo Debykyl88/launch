@@ -63,8 +63,9 @@ The same script works in 9:16 because the camera is solved again for each frame 
 Every line needs one of:
 
 - `"proof": { "take": "run", "match": "it peaks at 02" }`: text that appears in the take. A string is literal, `/…/` is a pattern. Checked by `check`, and against a new run by `verify`.
+- `"proof": { "take": "run", "missing": "Warning" }`: true because the take never shows it.
 - `"proof": { "take": "chart", "seen": "one ridge rises where the others are flat" }`: something only a person can see. Reported as such.
-- `"voice": true`: narration that claims nothing.
+- `"voice": true`: narration that claims nothing. `"voice": "label"` is for a name or a date, and `check` will not ask about its numbers.
 
 Match the part of the output that makes the sentence true, not a word that happens to be there.
 

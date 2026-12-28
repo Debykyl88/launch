@@ -8,12 +8,12 @@
     {
       "name": "launch",
       "source": "./",
-      "description": "Films your repo doing what it says, cuts it into an editable launch video, and tells you when the video stops being true.",
+      "description": "Films your repo doing what it says, cuts it into an editable launch video, and finds the commit when a sentence in it stops being true.",
       "category": "development",
       "license": "MIT"
     }
   ],
   "metadata": {
-    "description": "Films your repo doing what it says, cuts it into an editable launch video, and tells you when the video stops being true."
+    "description": "Films your repo doing what it says, cuts it into an editable launch video, and finds the commit when a sentence in it stops being true."
   }
 }

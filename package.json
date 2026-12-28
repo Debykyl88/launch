@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "An agent skill that films your repo doing what it says, and tells you when that stops being true.",
+  "description": "An agent skill that films your repo doing what it says, and finds the commit when that stops being true.",
   "license": "MIT",
   "bin": { "launch": "skills/launch/scripts/launch.mjs" },
   "scripts": {

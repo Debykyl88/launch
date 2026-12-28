@@ -1,18 +1,19 @@
 {
   "title": "ridge",
   "promise": "One command finds the row in your CSV that does not fit.",
-  "made": "2026-12-28T00:43:51.709Z",
+  "made": "2026-12-28T01:34:48.748Z",
   "tools": {
     "launch": "0.1.0",
     "hyperframes": "0.10.79"
   },
   "takesFingerprint": "1abb84eedf92",
-  "verdict": null,
+  "verdict": "true",
   "claims": [
     {
       "scene": "search",
       "text": "One of these stops is busiest at 2 a.m.",
       "take": "run",
+      "match": "Night Market does not fit: it peaks at 02",
       "status": "proved",
       "evidence": "Night Market does not fit: it peaks at 02"
     },
@@ -30,6 +31,7 @@
       "scene": "close",
       "text": "node ridge.mjs your.csv",
       "take": "run",
+      "match": "node ridge.mjs trams.csv",
       "status": "proved",
       "evidence": "$ node ridge.mjs trams.csv"
     }

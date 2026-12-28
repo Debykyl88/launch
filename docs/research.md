@@ -13,15 +13,24 @@ Read in December 2026, from each project's README. Not a benchmark: we did not r
 | [Product Launch Motion](https://github.com/AbubakrChan/product-launch-motion), [launch-video-skills](https://github.com/acooldora/launch-video-skills) | Launch film from a website address | Motion graphics from site content |
 | [onetake](https://github.com/feitangyuan/onetake) | Continuous motion with no cuts | HTML animation, not recorded |
 | [VHS](https://github.com/charmbracelet/vhs), [Playback](https://github.com/philsherry/playback) | Scripted terminal recordings | A real terminal |
+| [Versioncam](https://github.com/versioncam/versioncam) | Records again on every push and fails when the app no longer matches | Your running app |
+| [aidemo](https://github.com/tandryukha/aidemo) | A storyboard replayed the same way in CI | Your running app |
+| [scriptcam](https://dev.to/intincrab1/i-turned-my-product-demo-video-into-a-test-37ch) | Playwright demos as tests, changed steps flagged in each pull request | Your running app |
+| [Visual Bisect](https://github.com/Yasaswini-ch/Visual_Bisect), [Visect](https://github.com/Lemari-Plastik/Visect-Tool) | Find the commit that changed how a page looks | Screenshots |
+| [DiffTape](https://github.com/Hugohong258/difftape), [gitlogue](https://github.com/Jeong-Ryeol/gitlogue) | Turn commits into animations | The source code, not the program running |
 
 ## What we took from this
 
 One prompt to a good-looking video is solved, and more than once. Real footage and hashes exist too: Product Demo Director is the closest project to this one and does more with sound and narration than Launch does.
 
-What we did not find in any of these READMEs is what happens **after** the launch. The product changes, the video stays, and nobody knows which sentence became false. A film whose scenes know which command proves them can be run again like a test. That is what Launch is built around, and three other choices follow from it:
+Recording a demo again in CI and failing when it changed is **not** new either. Our first version of this page said we had not found it. That was wrong: Versioncam, aidemo and scriptcam do it.
+
+What we have not found, after searching again on 28 December 2026, is a tool that starts from a **sentence** in a video, finds the commit that made it false, and films the project on both sides of that commit. `git bisect` is the idea underneath, and Visual Bisect and Visect apply it to screenshots. They answer "when did this picture change?". `launch blame` answers "when did what we tell people stop being true?", which needs each sentence to be tied to its proof. Not finding something is weak evidence; if you know one, please open an issue.
+
+Other choices that follow from tying words to proof:
 
 1. The demo script, the takes and the cut are separate files, so words change without filming and takes can be replaced one at a time.
-2. The camera is aimed at content. The same aim works on the next version of the output and in a vertical frame.
+2. The camera is aimed at content. The same aim works on the next version of the output, in a vertical frame, and on two versions side by side.
 3. A project that cannot run produces a list of what is missing, not a convincing imitation.
 
 If you want voice, music or a film about an idea more than a working thing, use one of the projects above.

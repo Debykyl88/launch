@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- `launch blame` finds the commit that made a line of the film false, by running the demo on older versions.
+- `launch blame --film` films that commit: the same demo before and after, side by side, with a note for the pull request.
+- A proof can be that something is `missing` from a take.
+
 ## 0.1.0
 
 First version.

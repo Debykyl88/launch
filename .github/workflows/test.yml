@@ -12,6 +12,7 @@ jobs:
       HYPERFRAMES_NO_TELEMETRY: "1"
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 0 } # blame needs the history
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
@@ -20,3 +21,6 @@ jobs:
       - run: npm test
       - name: Is the example's film still true?
         run: node skills/launch/scripts/launch.mjs verify --dir examples/ridge/launch
+      - name: Which commit made it false?
+        if: failure()
+        run: node skills/launch/scripts/launch.mjs blame --dir examples/ridge/launch

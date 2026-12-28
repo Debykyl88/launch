@@ -66,8 +66,8 @@ function sandbox(p) {
   mkdirSync(home); mkdirSync(work); mkdirSync(bin);
   for (const f of repoFiles(p.repo, p.ws)) { mkdirSync(dirname(join(work, f)), { recursive: true }); copyFileSync(join(p.repo, f), join(work, f)); }
   for (const extra of p.demo.include ?? []) {
-    const from = resolve(p.repo, extra);
-    if (!from.startsWith(p.repo + '/') || !existsSync(from)) throw new Stop(`include: ${extra} is not in the repository`);
+    const root = p.demo.includeFrom ?? p.repo, from = resolve(root, extra);
+    if (!from.startsWith(root + '/') || !existsSync(from)) throw new Stop(`include: ${extra} is not in the repository`);
     cpSync(from, join(work, extra), { recursive: true, verbatimSymlinks: true });
   }
   const env = { PATH: `${bin}:${process.env.PATH}`, LAUNCH_BIN: bin, HOME: home, TMPDIR: root, LANG: 'C.UTF-8', LC_ALL: 'C.UTF-8', TERM: 'xterm-256color', COLORTERM: 'truecolor', TZ: 'UTC', USER: 'demo', LOGNAME: 'demo', npm_config_update_notifier: 'false', npm_config_fund: 'false', BASH_SILENCE_DEPRECATION_WARNING: '1', ...p.demo.env };
@@ -151,7 +151,7 @@ async function filmPage(p, sb, id, t, dir) {
 }
 
 /** Films into `ws`. `only` limits it to some takes, but every take before them still runs: they may make its files. */
-export async function shoot(ws, { approve, yes, retake = [], say = () => {} } = {}) {
+export async function shoot(ws, { approve, yes, retake = [], rev: known, say = () => {} } = {}) {
   const p = planShoot(ws);
   if (!yes && approve !== p.digest) throw new Stop(approve ? 'the plan changed since it was approved' : 'nothing has been approved to run yet', 'Run `launch plan`, read what it lists, then pass its digest: launch shoot --approve <digest>.');
   const all = Object.entries(p.demo.takes).filter(([, t]) => t.kind !== 'supplied');
@@ -168,7 +168,7 @@ export async function shoot(ws, { approve, yes, retake = [], say = () => {} } = 
       const r = run(cut ? NO_NET[0] : 'bash', [...(cut ? [...NO_NET.slice(1), 'bash'] : []), '--noprofile', '--norc', '-c', cmd], { cwd: sb.work, env: sb.env, timeout: (s.timeout ?? 300) * 1000 });
       if (r.status !== 0) throw new NotRunning(`setup: \`${cmd}\` ended with exit code ${r.status}`, r.stdout + r.stderr);
     }
-    const rev = revision(p.repo, ws), content = contentHash(p.repo, ws);
+    const rev = known ?? revision(p.repo, ws), content = contentHash(p.repo, ws);
     for (const [id, t] of all.slice(0, last + 1)) {
       const wanted = want.includes(id);
       say(wanted ? `filming  ${id}` : `running  ${id} (its take is kept; later takes need what it makes)`);
@@ -230,11 +230,19 @@ Nothing here was simulated to stand in for a run.
 `);
 }
 
-/** Films again into a scratch workspace and says what no longer matches. */
-export async function refilm(ws, scratch, opts) {
+/** Films again into a scratch workspace and says what no longer matches.
+    `repo` films another copy of the project, `only` some takes, `fast` types without the acting. */
+export async function refilm(ws, scratch, { repo, only, fast, ...opts } = {}) {
   mkdirSync(scratch, { recursive: true });
-  const demo = readDemo(ws);
-  writeJson(join(scratch, 'demo.json'), { ...demo, repo: resolve(ws, demo.repo ?? '..') });
+  const demo = readDemo(ws), here = resolve(ws, demo.repo ?? '..');
+  let takes = Object.entries(demo.takes);
+  if (only) {
+    const last = Math.max(...only.map((id) => takes.findIndex(([k]) => k === id)));
+    takes = takes.slice(0, last + 1).filter(([id, t]) => only.includes(id) || t.kind === 'terminal'); // earlier commands may make its files
+  }
+  // Waits are for the camera, except in programs that are being driven by keys.
+  if (fast) takes = takes.map(([id, t]) => [id, t.kind !== 'terminal' ? t : { ...t, steps: (t.steps ?? []).map((s) => ({ ...s, pace: 0.001, ...(s.wait && t.steps.every((x) => !x.key && !x.type && !x.expect) ? { wait: 0.05 } : {}) })) }]);
+  writeJson(join(scratch, 'demo.json'), { ...demo, takes: Object.fromEntries(takes), repo: repo ?? here, includeFrom: here });
   await shoot(scratch, { yes: true, ...opts });
   const pairs = [];
   for (const id of Object.keys(ledger(scratch))) pairs.push([id, await loadTake(ws, id), await loadTake(scratch, id)]);
