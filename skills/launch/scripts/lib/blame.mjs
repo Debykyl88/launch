@@ -55,7 +55,7 @@ function history(ws) {
       return { commit, hash, date, subject };
     },
     diff(from, to) {
-      const r = git(['diff', '--no-color', '--no-ext-diff', '-U0', from, ...(to ? [to] : []), ...paths]);
+      const r = git(['diff', '--no-color', '--no-ext-diff', '--src-prefix=a/', '--dst-prefix=b/', '-U0', from, ...(to ? [to] : []), ...paths]);
       const files = [];
       for (const l of r.stdout.split('\n')) {
         if (l.startsWith('diff --git')) files.push({ file: '', lines: [] });
@@ -256,7 +256,7 @@ function script(ws, dir, row, { before, after, seen, length }) {
   scenes.push({ id: 'commit', duration: 4, custom: 'scenes/commit.html', text: [
     text(row.after ? `${row.after.hash}   ${row.after.date}` : 'not committed yet', 46, 90, { color: accent, ...said }),
     text(subject, fit(subject, 1.7, 112), 175, { motion: 'rise', over: 0.35, ...said })] });
-  return { title: `${subject}: what it did to "${row.text}"`, promise: 'Which commit made this line false.', fps: 30, length: { wide: [5, 24] }, vertical: false, look, scenes };
+  return { title: `${subject}: what it did to "${row.text}"`, promise: 'Which commit made this line false.', fps: 30, blame: true, length: { wide: [5, 24] }, vertical: false, look, scenes };
 }
 
 export function blameNote(row, video) {

@@ -4,28 +4,46 @@ import { cut } from './cut.mjs';
 import { checkFile, seam } from './check.mjs';
 import { ffmpeg, hyperframes, hyperframesVersion, probe, round, shaFile, Stop, VERSION } from './util.mjs';
 import { mount } from './mount.mjs';
+import { loudness, musicOf, score } from './music.mjs';
 
 export const outName = (format, pending) => `${pending ? 'animatic' : 'launch'}${format === 'wide' ? '' : '-' + format}.mp4`;
 
 export async function render(ws, format, { draft = false, force = false, say = () => {}, fps } = {}) {
   const c = await cut(ws, format, { force });
+  const music = format === 'loop' ? null : musicOf(ws, c.film); // a README loop plays muted
   const outDir = join(ws, 'out');
   mkdirSync(outDir, { recursive: true });
   const name = outName(format, c.pending.length > 0), out = join(outDir, name), raw = join(outDir, `.${name}.raw.mp4`);
   say(`rendering ${name} (${c.duration} s${draft ? ', draft' : ''})`);
   const r = await hyperframes(['render', '--fps', String(fps ?? c.fps), '--quality', draft ? 'draft' : 'delivery', '--video-frame-format', 'png', '--quiet', '-o', raw], { cwd: c.dir });
   if (r.status !== 0 || !existsSync(raw)) throw new Stop(`HyperFrames could not render ${format}:\n${(r.err + r.out).trim().split('\n').slice(-12).join('\n')}`, 'Run `launch check` for the cause.');
-  ffmpeg(['-i', raw, '-map', '0', '-c', 'copy', '-map_metadata', '-1', '-metadata', `title=${c.film.title ?? ''}`, '-metadata', `comment=Made with Launch ${VERSION}, HyperFrames ${hyperframesVersion()}. Takes ${c.takes}.`, '-movflags', '+faststart', out]);
-  rmSync(raw);
+  const wav = join(outDir, `.${name}.wav`), made = music && score(music, c.scenes, c.cues, wav);
+  ffmpeg(['-i', raw, ...(music ? ['-i', wav, '-map', '0:v:0', '-map', '1:a:0', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-t', String(c.duration)] : ['-map', '0', '-c', 'copy']), '-map_metadata', '-1', '-metadata', `title=${c.film.title ?? ''}`, '-metadata', `comment=Made with Launch ${VERSION}, HyperFrames ${hyperframesVersion()}. Takes ${c.takes}.`, '-movflags', '+faststart', out]);
+  rmSync(raw); rmSync(wav, { force: true });
   const facts = checkFile(out, c.duration);
   if (facts.errors.length) throw new Stop(facts.errors.join('\n'));
   const result = { format, file: out, ...facts, sha256: shaFile(out), pending: c.pending, takes: c.takes };
+  if (music) {
+    result.music = { mood: music.mood, file: music.name, licence: music.licence, bpm: made.bpm };
+    result.lufs = loudness(out).lufs;
+  }
+  if (format !== 'loop' && !c.pending.length && !c.film.blame) result.cover = cover(c, out, out.replace('.mp4', '-cover.png'));
   if (format === 'loop') {
     result.seam = seam(out).ssim;
     result.webp = join(outDir, name.replace('.mp4', '.webp'));
     result.webpBytes = loopImage(out, result.webp);
   }
   return result;
+}
+
+/** The picture a feed shows before anyone presses play: film.json "cover", or the end of the longest scene. */
+export function cover(c, mp4, png) {
+  const longest = c.scenes.reduce((a, b) => (b.duration > a.duration ? b : a)), want = { scene: longest.id, ...c.film.cover };
+  const i = c.scenes.findIndex((s) => s.id === want.scene);
+  if (i < 0) throw new Stop(`cover: there is no scene "${want.scene}"`);
+  const s = c.scenes[i], start = c.scenes.slice(0, i).reduce((n, x) => n + x.duration, 0);
+  ffmpeg(['-ss', String(round(start + Math.min(want.at ?? s.duration * 0.9, s.duration - 0.1))), '-i', mp4, '-frames:v', '1', png]);
+  return png;
 }
 
 /** GitHub shows an animated image in a README from the repo itself; an MP4 there is only a link. */
@@ -44,7 +62,7 @@ export async function sheet(ws, format, { at, phone = false, out } = {}) {
   const times = [];
   let clock = 0;
   for (const s of c.scenes) { times.push(...(at ?? [0.12, 0.5, 0.94]).map((u) => round(clock + s.duration * u))); clock += s.duration; }
-  const m = await mount(c), tmp = join(ws, 'out', '.sheet');
+  const m = await mount(c), tmp = join(ws, 'out', `.sheet-${format}`);
   rmSync(tmp, { recursive: true, force: true }); mkdirSync(tmp, { recursive: true });
   try {
     for (const [i, t] of times.entries()) {

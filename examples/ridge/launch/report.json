@@ -1,9 +1,9 @@
 {
   "title": "ridge",
   "promise": "One command finds the row in your CSV that does not fit.",
-  "made": "2026-12-28T01:34:48.748Z",
+  "made": "2026-12-28T17:28:46.455Z",
   "tools": {
-    "launch": "0.1.0",
+    "launch": "0.2.0",
     "hyperframes": "0.10.79"
   },
   "takesFingerprint": "1abb84eedf92",
@@ -39,13 +39,13 @@
   "outputs": [
     {
       "file": "launch.mp4",
-      "sha256": "d2f967592c696e9dbdb15dff6b60f1a87835c32cfb996d20a3b6b4f5206919f4",
+      "sha256": "6cea679d73710ba3ab3490a9e51d0a791b5c2d392c24adbefcd0907b9e7d53da",
       "duration": 25,
       "size": "1920 x 1080"
     },
     {
       "file": "launch-vertical.mp4",
-      "sha256": "e55a7e2d91987d21f5cf2ea3623d51c00ff1dc039e0beabb5490d2778d0a724b",
+      "sha256": "695e502c504d5917171107cf0eb13d1423a33ef8e4b398bc180811973a3bf08d",
       "duration": 25,
       "size": "1080 x 1920"
     },
@@ -58,8 +58,19 @@
     {
       "file": "launch-loop.webp",
       "sha256": "9d21e97d0f973e0c66890e7f0489f2b1a18639b9b3185d2a19f6ee5582fcfa22"
+    },
+    {
+      "file": "launch-cover.png",
+      "sha256": "098dd61fc764690a947653cfa1d6ec9e35620001b0b549b6dee49e3f1ab9411a"
+    },
+    {
+      "file": "launch-vertical-cover.png",
+      "sha256": "4975943e6da5dd5919fef78c4d531cec6c429218c50dc5fc30ad44ca728839f4"
     }
   ],
+  "music": {
+    "mood": "bright"
+  },
   "takes": [
     {
       "id": "csv",

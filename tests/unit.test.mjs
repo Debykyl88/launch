@@ -5,9 +5,10 @@ import { join } from 'node:path';
 import { findSecrets } from '../skills/launch/scripts/lib/secrets.mjs';
 import { diagnose } from '../skills/launch/scripts/lib/shoot.mjs';
 import { scan } from '../skills/launch/scripts/lib/scan.mjs';
-import { forFormat, solveView } from '../skills/launch/scripts/lib/cut.mjs';
+import { beatsOfScreen, forFormat, solveView } from '../skills/launch/scripts/lib/cut.mjs';
 import { findRegion, screens, transcript, trimIdle } from '../skills/launch/scripts/lib/terminal.mjs';
 import { toRegex } from '../skills/launch/scripts/lib/util.mjs';
+import { compose, feelsOf, fitTempo, musicOf, MOODS } from '../skills/launch/scripts/lib/music.mjs';
 import { ROOT, launch, project, temp } from './helpers.mjs';
 
 const cast = (events, size = {}) => [JSON.stringify({ version: 2, width: 20, height: 4, ...size }), ...events.map((e) => JSON.stringify(e))].join('\n');
@@ -90,6 +91,52 @@ test('format notes merge at any depth and vanish from the others', () => {
 test('plain strings are literal, /…/ is a pattern', () => {
   assert.ok(!toRegex('a.c').test('abc'));
   assert.ok(toRegex('/a.c/').test('abc'));
+});
+
+test('music: every cut is a downbeat, and the same film gives the same tune', () => {
+  const scenes = [5.5, 4.6, 7.4, 4, 3.5];
+  for (const { bpm } of Object.values(MOODS)) {
+    const f = fitTempo(scenes, bpm);
+    for (const [i, d] of scenes.slice(0, -1).entries()) assert.ok(Number.isInteger(f.beats[i]) && Math.abs(f.beats[i] * f.beat[i] - d) < 1e-9);
+    assert.ok(f.lean < 0.03, `the tempo changes ${f.lean}`);
+  }
+});
+
+test('music: it follows the scenes and what happens in them', async (t) => {
+  const film = (...d) => d.map((duration, i) => ({ id: `s${i}`, duration }));
+  assert.deepEqual(feelsOf(film(5.5, 4.6, 7.4, 4, 3.5)), ['open', 'build', 'full', 'full', 'end']);
+  assert.deepEqual(feelsOf([{ duration: 2, feel: 'tense' }, { duration: 2 }]), ['tense', 'end']);
+  assert.throws(() => feelsOf([{ id: 'a', duration: 2, feel: 'sad' }]), /feel "sad" is unknown/);
+  const make = (seed, cues) => compose({ mood: 'drive', seed }, film(1, 1.5, 1), cues), a = make('x');
+  assert.equal(a.left.length, 3.5 * 48000);
+  assert.deepEqual(a.left, make('x').left);
+  assert.notDeepEqual(a.left, make('y').left);
+  const marked = make('x', [{ t: 1.5, type: 'mark' }]);
+  assert.deepEqual(marked.left.slice(0, 1.3 * 48000), a.left.slice(0, 1.3 * 48000), 'nothing changes before the mark');
+  assert.notDeepEqual(marked.left, a.left);
+  assert.ok(marked.left.every((v) => Math.abs(v) <= 1));
+  const s = await screens(castFile(t, [[0, 'o', '$ '], [0.1, 'o', 'l'], [0.2, 'o', 's'], [0.5, 'o', '\r\none.txt\r\ntwo.txt\r\n']]));
+  assert.deepEqual(beatsOfScreen(s).map((x) => x.type), ['key', 'key', 'line', 'line']);
+});
+
+test('music: a file needs a licence, silence is allowed', (t) => {
+  const ws = project(t, { 'song.mp3': 'x' });
+  assert.equal(musicOf(ws, {}), null);
+  assert.equal(musicOf(ws, { music: 'none' }), null);
+  assert.throws(() => musicOf(ws, { music: { file: 'song.mp3' } }), /has no licence/);
+  assert.throws(() => musicOf(ws, { music: { file: 'other.mp3', licence: 'CC0' } }), /is missing/);
+  assert.throws(() => musicOf(ws, { music: 'polka' }), /unknown/);
+  assert.equal(musicOf(ws, { music: { file: 'song.mp3', licence: 'CC0' } }).name, 'song.mp3');
+});
+
+test('new turns the kind of video into a starting point', async (t) => {
+  const dir = project(t, { 'README.md': '# x' }), film = () => JSON.parse(readFileSync(join(dir, 'launch/film.json'), 'utf8'));
+  assert.match((await launch(dir, 'new', '.', '--kind', 'opera')).out, /kind "opera" is unknown/);
+  assert.match((await launch(dir, 'new', '.', '--music', 'polka')).out, /music "polka" is unknown/);
+  const r = await launch(dir, 'new', '.', '--kind', 'teaser');
+  assert.equal(r.code, 0, r.out);
+  assert.equal(film().music, 'drive');
+  assert.deepEqual(film().length, { wide: [10, 16], vertical: [10, 16] });
 });
 
 test('nothing runs without an approval of exactly this plan', async (t) => {

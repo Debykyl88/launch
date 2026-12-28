@@ -47,6 +47,31 @@ test('ridge: film it, change the title, render again, takes untouched, then catc
   assert.match(faked.out, /changed after it was filmed/);
 });
 
+test('wide and vertical come out with music and a cover; without music they stay silent', { timeout: 240_000 }, async (t) => {
+  const repo = freshRidge(t), ws = join(repo, 'launch');
+  cpSync(join(ROOT, 'examples/ridge/launch/takes'), join(ws, 'takes'), { recursive: true });
+  short(ws);
+  edit(join(ws, 'film.json'), (f) => { delete f.loop; f.music = 'drive'; });
+  const streams = (f) => spawnSync('ffprobe', ['-v', 'error', '-show_entries', 'stream=codec_name', '-of', 'csv=p=0', join(ws, 'out', f)], { encoding: 'utf8' }).stdout.trim().split('\n');
+  const r = await launch(repo, 'render', '--draft', '--format', 'all');
+  assert.equal(r.code, 0, r.out);
+  for (const f of ['launch', 'launch-vertical']) {
+    assert.deepEqual(streams(`${f}.mp4`), ['h264', 'aac']);
+    assert.ok(existsSync(join(ws, 'out', `${f}-cover.png`)));
+  }
+  for (const [, lufs] of r.out.matchAll(/(-[\d.]+) LUFS/g)) assert.ok(Math.abs(Number(lufs) + 14) < 1, lufs);
+  // their own file, shorter than the film
+  spawnSync('ffmpeg', ['-v', 'error', '-f', 'lavfi', '-i', 'sine=440:d=1', join(ws, 'mine.wav')]);
+  edit(join(ws, 'film.json'), (f) => { f.music = { file: 'mine.wav', licence: 'made for this test', from: 0.5 }; });
+  const own = await launch(repo, 'render', '--draft');
+  assert.equal(own.code, 0, own.out);
+  assert.deepEqual(streams('launch.mp4'), ['h264', 'aac']);
+  assert.match(readFileSync(join(ws, 'report.html'), 'utf8'), /made for this test/);
+  edit(join(ws, 'film.json'), (f) => { delete f.music; });
+  assert.equal((await launch(repo, 'render', '--draft')).code, 0);
+  assert.deepEqual(streams('launch.mp4'), ['h264']);
+});
+
 test('a project that does not start: says what is missing, never pretends', { timeout: 120_000 }, async (t) => {
   const repo = join(temp(t), 'x');
   cpSync(join(ROOT, 'examples/wont-start'), repo, { recursive: true, filter: (p) => !/launch\/(?:takes|out|cut|report|BLOCKED)/.test(p) });

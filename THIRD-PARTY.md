@@ -20,4 +20,4 @@ Installed by `launch setup`, not shipped here:
 
 FFmpeg and Chrome are the ones already on your machine.
 
-All data in the examples is made up. The films contain no music, stock footage or logos of other projects.
+All data in the examples is made up. The music in the films is composed by Launch. They contain no stock footage, samples or logos of other projects.
