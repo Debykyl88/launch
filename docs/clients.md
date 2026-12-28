@@ -7,6 +7,7 @@ Tried on Linux in December 2026, with Node 22.24. One run each, so read it as "t
 | Claude Code 2.1.358, plugin | `claude plugin validate`, added this folder as a marketplace, installed `launch@launch` | Installed. The skill is listed as `launch:launch` |
 | Claude Code 2.1.358, first film | Ran `/launch:launch . --audience developers --duration 22` without anyone answering, on a small repository the agent had not seen | Finished in 27 turns, about 6 and a half minutes: wide, vertical and loop, all checks passing. The result is [`examples/dupes`](../examples/dupes) |
 | Claude Code 2.1.358, second request | New session, plain words: "Shorten the intro of our launch video and make the result bigger" | Found the skill on its own, changed `film.json` only, rendered again. Every take kept its hash |
+| Claude Code 2.1.358, project skill | Copied to `.claude/skills/launch`, then `/launch` with a question about its contents | Loaded |
 | Codex CLI 0.180.0, plugin | `codex plugin marketplace add`, `codex plugin add launch@launch`, then `codex debug prompt-input` | Installed, and the skill is in the prompt Codex builds |
 | Codex CLI 0.180.0, repository skill | Copied to `.agents/skills/launch`, then `codex debug prompt-input` | Found |
 | Codex, making a film | Not tested: we had no signed-in Codex | Unknown |

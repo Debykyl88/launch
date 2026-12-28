@@ -12,7 +12,7 @@ You get a horizontal MP4, a silent loop for the README, a recomposed vertical cu
 
 ## What is different
 
-Plenty of skills make good-looking product videos. Most of them redraw your product. Launch does not draw anything it did not film.
+Plenty of skills make good-looking product videos. Most of them redraw your product. Launch never shows output or an interface it did not film. Terminal recordings are set again in sharp type and in the film's colours, letter for letter; waiting time can be shortened, and `check` says where.
 
 - **Every claim points at a take.** "One of these stops is busiest at 2 a.m." is tied to the line your program printed. If no take contains it, `launch check` fails.
 - **The film can go stale, and it says so.** `launch verify` runs the demo again and exits with 1 when a sentence no longer holds. Put it in CI next to your tests.
@@ -32,7 +32,7 @@ NOT TRUE  "One of these stops is busiest at 2 a.m."
 The film is out of date.
 ```
 
-That is real output, shortened: the lines about the other two takes are left out.
+That is real output, shortened.
 
 How it compares with the tools we found, with links: [docs/research.md](docs/research.md).
 
