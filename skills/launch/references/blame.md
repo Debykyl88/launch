@@ -8,6 +8,8 @@ launch blame --film [--draft]      also film the commit, before and after
 launch blame --json                the same facts for a script
 ```
 
+Without `--film` nothing is written in the project.
+
 ## How it searches
 
 1. It runs the demo on the project as it is now and keeps the lines whose `proof.match` is not in the output.
@@ -32,7 +34,7 @@ It searches for one change. If a line went false, true and false again, it finds
 
 ## The film
 
-`launch/blame/<commit>.mp4`, `.webp` and `.md`, and the workspace behind them in `launch/blame/<commit>/`. That is an ordinary Launch workspace: edit its `film.json`, then `launch check` and `launch render --dir` it. It opens on the sentence, runs both versions in the same frame, moves in on the line where they part, shows the page they made if it differs, and ends on the commit.
+`launch/blame/<commit>.mp4`, `.webp` and `.md`, and the workspace behind them in `launch/blame/<commit>/`. In a pull request, paste the text of the `.md` and drag the `.mp4` in: its image link only works next to the file. The workspace is an ordinary Launch workspace: edit its `film.json`, then `launch check` and `launch render --dir` it. It opens on the sentence, runs both versions in the same frame, moves in on the line where they part, shows the page they made if it differs, and ends on the commit.
 
 The film shows the commit's hash, date, subject and a few changed lines. No author. Lines that look like a key are left out, by pattern, so look before you post it: a commit subject can hold a name or an internal ticket.
 

@@ -173,9 +173,14 @@ export function picture(files, max = 7) {
   const out = [];
   let room = max;
   for (const f of [...files].sort((a, b) => rank(a) - rank(b))) {
-    const lines = f.lines.filter((l) => l.slice(1).trim()).slice(0, room);
+    const lines = f.lines.filter((l) => l.slice(1).trim()).slice(0, room).map((l, _, all) => {
+      if (l.length < 80) return l;
+      // Two long lines that begin alike: start just before the place where they part.
+      const shared = Math.max(0, ...all.filter((m) => m[0] !== l[0]).map((m) => { let n = 1; while (n < l.length && l[n] === m[n]) n++; return n; }));
+      return shared > 40 ? `${l[0]}…${l.slice(shared - 20)}` : l;
+    });
     if (!lines.length || room < 2) continue;
-    out.push(findSecrets(lines.join('\n')).length ? { file: f.file, lines: [' (not shown: it looks like it holds a key)'] } : { file: f.file, lines, more: f.lines.length - lines.length });
+    out.push(findSecrets(f.lines.join('\n')).length ? { file: f.file, lines: [' (not shown: it looks like it holds a key)'] } : { file: f.file, lines, more: f.lines.length - lines.length });
     room -= lines.length + 1;
   }
   return out;
@@ -239,8 +244,9 @@ function script(ws, dir, row, { before, after, seen, length }) {
     });
     scenes.push({ id: 'split', duration: round(at + 3.3), shots: [shot(before, 0.115, whole[0], a), shot(after, 0.605, whole[1], b)], text: [label('before', LEFT, 56), label('after', LEFT, 586)] });
   } else {
-    const shot = (take, x) => ({ take: take.id, place: [x, 0.24, 0.44, 0.62], pointer: false, keep: false, style: panel });
-    scenes.push({ id: 'split', duration: round(Math.min(8, Math.max(before.duration, after.duration) + 1.5)), shots: [shot(before, 0.05), shot(after, 0.51)], text: [label('before', LEFT, 170), label('after', Math.round(0.51 * W), 170)] });
+    const w = 0.443, tall = Math.min(0.68, (w * W * after.size[1]) / after.size[0] / 1080), top = round(0.54 - tall / 2);
+    const shot = (take, x) => ({ take: take.id, place: [x, top, w, round(tall)], pointer: false, keep: false, style: panel });
+    scenes.push({ id: 'split', duration: round(Math.min(8, Math.max(before.duration, after.duration) + 1.5)), shots: [shot(before, 0.05), shot(after, 0.507)], text: [label('before', LEFT, Math.round(top * 1080) - 66), label('after', Math.round(0.507 * W), Math.round(top * 1080) - 66)] });
   }
   if (seen) {
     const shot = (id, x) => ({ take: id, place: [x, 0.27, 0.443, 0.443], pointer: false, keep: false });
@@ -258,7 +264,7 @@ export function blameNote(row, video) {
   return `### “${row.text}” is not true any more
 
 ${row.after ? `Since \`${row.after.hash}\` ${cell(row.after.subject)} (${row.after.date}). The last version where it held is \`${row.before.hash}\`.` : `Because of uncommitted changes. It held in \`${row.before.hash}\`.`}
-${video ? `\n![The same demo before and after the commit, side by side](${video})\n` : ''}
+${video ? `\n<!-- In a pull request, replace the next line: drag ${video.replace('.webp', '.mp4')} here. GitHub does not load a file from your computer. -->\n![The same demo before and after the commit, side by side](${video})\n` : ''}
 ${row.gone?.length || row.came?.length ? `The demo printed:\n\n${[...(row.gone ?? []).slice(0, 6).map((l) => code('- ' + l)), ...(row.came ?? []).slice(0, 6).map((l) => code('+ ' + l))].join('\n')}\n` : ''}
 Either the commit broke something, or the video needs a new sentence.
 `;

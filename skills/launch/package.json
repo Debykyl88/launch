@@ -1,7 +1,7 @@
 {
   "name": "launch-skill-runtime",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "description": "Pinned runtime for the launch skill. Installed on first use by `node scripts/launch.mjs setup`.",
   "engines": {

@@ -36,9 +36,9 @@ NOT TRUE  "One of these stops is busiest at 2 a.m."
 6 of 15 versions tried.
 ```
 
-That is real output, shortened. It runs your demo on older versions, each in its own temporary copy, and never touches your checkout. `--film` makes the picture above, an MP4 and a note to paste in the pull request. Nobody drew it: both sides are the program running.
+That is real output, shortened. It runs your demo on older versions, each in its own temporary copy, and never touches your checkout. `--film` makes the picture above, an MP4 to drag into the pull request and the text to paste next to it. Nobody drew it: both sides are the program running.
 
-Then you decide which one is wrong, the commit or the sentence.
+Then you decide which one is wrong, the commit or the sentence. A good unit test can catch the same commit, and ridge has one that does. The sentences in a README rarely have a test. Here the film is the test.
 
 Try it on this small made-up history of 14 commits:
 

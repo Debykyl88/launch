@@ -1,6 +1,6 @@
 {
   "name": "launch",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "An agent skill that films your repo doing what it says, and finds the commit when that stops being true.",

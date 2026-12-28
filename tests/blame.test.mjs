@@ -45,6 +45,8 @@ test('picture: code before prose, says what it leaves out, never shows a key', (
   const key = 'ghp_' + 'a1B2c3D4e5F6g7H8i9J0'.repeat(2).slice(0, 36);
   const p = picture([{ file: 'README.md', lines: ['+words'] }, { file: 'src/a.js', lines: Array.from({ length: 9 }, (_, i) => `+line ${i}`) }]);
   assert.equal(p[0].file, 'src/a.js'); assert.equal(p[0].lines.length, 7); assert.equal(p[0].more, 2);
+  const same = 'x'.repeat(90), [a, b] = picture([{ file: 'a.js', lines: [`-${same}free`, `+${same}4.99`] }])[0].lines;
+  assert.match(a, /^-…x{20}free$/); assert.match(b, /^\+…x{20}4\.99$/);
   const s = picture([{ file: 'conf.js', lines: [`+token = "${key}"`] }]);
   assert.ok(!JSON.stringify(s).includes(key));
   assert.equal(counterpart('Night Market does not fit: it peaks at 02', ['wrote x.html', 'Saltings does not fit: it peaks at 17']), 'Saltings does not fit: it peaks at 17');
