@@ -4,7 +4,7 @@
 
 [![Tests, and the example film checked against its code](https://github.com/leofdezzz/launch/actions/workflows/test.yml/badge.svg)](https://github.com/leofdezzz/launch/actions/workflows/test.yml)
 
-![Launch films ridge, a small tool that turns a CSV into a chart. The camera pulls back and the film is playing in ridge's own README.](promo/out/launch-loop.webp)
+![A film made by Launch: a small tool called ridge reads a CSV of tram stops, draws a chart and points at the one stop that is busiest at 2 a.m.](examples/ridge/launch/out/launch-loop.webp)
 
 Launch is a skill for Claude Code, Codex and other coding agents. It runs your project, films what really happens and cuts it into a launch video you can edit. When the project changes, it tells you which sentence in the video is no longer true.
 
@@ -18,7 +18,7 @@ Then ask your agent:
 
 You get a horizontal MP4, a vertical one, a silent loop for the README, and the editable [HyperFrames](https://github.com/heygen-com/hyperframes) project behind them.
 
-**[Watch the 29-second film](promo/out/launch.mp4)** ([vertical](promo/out/launch-vertical.mp4)). Launch made it, and the loop above too.
+**[Watch the 25-second film](examples/ridge/launch/out/launch.mp4)** ([vertical](examples/ridge/launch/out/launch-vertical.mp4)). Launch made it, and the loop above too, from [examples/ridge](examples/ridge).
 
 ## What is different
 
@@ -134,10 +134,6 @@ This repository does it on every push: [.github/workflows/test.yml](.github/work
 - `verify` tests the claims and compares pictures. It does not judge whether the film is still a good one.
 - Demos that call a live service, or print something different every time, need fixed data or `volatile` patterns.
 - Tested on Linux only, here and on GitHub's runners. macOS and WSL should work and have not been tried.
-
-## Reproduce this repository's own film
-
-The film at the top was made in two finite passes: Launch filmed ridge, then filmed itself doing it. The second pass uses the first as footage and never starts another. See [promo/README.md](promo/README.md).
 
 ## Development
 
