@@ -7,7 +7,7 @@
 Launch is a skill for Claude Code, Codex and other coding agents. It runs your project, films what really happens and cuts it into a launch video you can edit. When the project changes, it tells you which sentence in the video is no longer true.
 
 ```bash
-npx skills add leopicatoste/launch
+npx skills add leofdezzz/launch
 ```
 
 Then ask your agent:
@@ -50,9 +50,9 @@ You need Node 22.19 or newer, FFmpeg, and Chrome or Chromium. Filming a terminal
 
 | For | Run |
 | --- | --- |
-| Any agent | `npx skills add leopicatoste/launch` |
-| Claude Code, as a plugin | `claude plugin marketplace add leopicatoste/launch`, then `claude plugin install launch@launch` |
-| Codex, as a plugin | `codex plugin marketplace add leopicatoste/launch`, then `codex plugin add launch@launch` |
+| Any agent | `npx skills add leofdezzz/launch` |
+| Claude Code, as a plugin | `claude plugin marketplace add leofdezzz/launch`, then `claude plugin install launch@launch` |
+| Codex, as a plugin | `codex plugin marketplace add leofdezzz/launch`, then `codex plugin add launch@launch` |
 | By hand | Copy `skills/launch` into `~/.claude/skills/` or your project's `.agents/skills/` |
 
 The first time, the agent runs `launch setup`, which downloads the pinned runtime from npm, and `launch doctor`, which says what is missing on your machine. What we tested in each client, and what we did not: [docs/clients.md](docs/clients.md).
