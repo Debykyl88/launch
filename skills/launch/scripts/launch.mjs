@@ -15,7 +15,7 @@ const HELP = `launch ${VERSION}: a launch film your repository can prove
   launch plan                        what filming would run, and a digest of it
   launch shoot --approve <digest>    film the takes in demo.json (--yes: it is your own code)
          [--retake <id>|all]         film one again; the old take is moved, not deleted
-  launch import <id> <file> [--by <who>] [--licence <text>] [--note <text>]
+  launch import <id> <file> [--by <who>] [--licence <text>] [--note <text>] [--retake]
                                      use your own recording, .cast or screenshot
   launch sheet [--format f] [--phone] [--at 0.1,0.9]
                                      a contact sheet from the cut, in seconds
@@ -33,7 +33,8 @@ const { values: o, positionals: [command, ...args] } = parseArgs({
   allowPositionals: true,
   options: {
     dir: { type: 'string' }, format: { type: 'string' }, audience: { type: 'string' }, duration: { type: 'string' }, approve: { type: 'string' }, yes: { type: 'boolean' },
-    retake: { type: 'string', multiple: true }, by: { type: 'string' }, note: { type: 'string' }, licence: { type: 'string' }, phone: { type: 'boolean' }, at: { type: 'string' }, force: { type: 'boolean' },
+    // A plain switch for import, which already names its take.
+    retake: process.argv.includes('import') ? { type: 'boolean' } : { type: 'string', multiple: true }, by: { type: 'string' }, note: { type: 'string' }, licence: { type: 'string' }, phone: { type: 'boolean' }, at: { type: 'string' }, force: { type: 'boolean' },
     draft: { type: 'boolean' }, fps: { type: 'string' }, json: { type: 'boolean' }, help: { type: 'boolean', short: 'h' }, version: { type: 'boolean' },
   },
 });
@@ -50,6 +51,7 @@ const formats = (ws) => {
   return ['wide', ...(film.loop ? ['loop'] : []), ...(film.vertical !== false ? ['vertical'] : [])];
 };
 const say = (s) => console.log(s);
+const clip = (s) => (process.stdout.columns && s.length > process.stdout.columns ? s.slice(0, process.stdout.columns - 1) + '…' : s);
 const near = (p) => relative(process.cwd(), p) || '.';
 const print = (value, text) => console.log(o.json ? JSON.stringify(value, null, 2) : text);
 
@@ -90,7 +92,7 @@ const commands = {
     });
     writeJson(join(ws, 'demo.json'), { repo: relative(ws, s.repo) || '.', setup: [], takes: {} });
     writeJson(join(ws, 'film.json'), { title: s.name, promise: '', length: { wide: [Math.max(5, seconds - 5), seconds + 5] }, look: {}, scenes: [], loop: { scenes: [] } });
-    write(join(ws, '.gitignore'), 'cut/*/assets/\ncut/*/.hyperframes/\nout/.*\nout/sheet-*\ntakes/_outtakes/\n');
+    write(join(ws, '.gitignore'), 'cut/*/assets/\ncut/*/.hyperframes/\nout/.*\nout/sheet-*\nout/work-*\ntakes/_outtakes/\n');
     console.log(`${near(ws)} is ready.\n  pitch.json  two openings, and why one won\n  demo.json   what to film\n  film.json   the script: scenes, words, camera\nFormats of all three: ${join(SKILL, 'references')}`);
   },
   async plan() {
@@ -163,8 +165,8 @@ const commands = {
     await report(ws, v);
     if (o.json) console.log(JSON.stringify(v, null, 2));
     else {
-      for (const t of v.takes) { say(`${t.status === 'same' ? 'same    ' : 'CHANGED '} ${t.id}${t.look ? `  picture ${round(t.look * 100, 1)}% alike` : ''}`); for (const l of (t.gone ?? []).slice(0, 6)) say(`    - ${l}`); for (const l of (t.came ?? []).slice(0, 6)) say(`    + ${l}`); }
-      for (const l of v.lies) say(`NOT TRUE  "${l.text}": ${l.why}`);
+      for (const t of v.takes) { say(`${t.status === 'same' ? 'same    ' : 'CHANGED '} ${t.id}${t.look ? `  picture ${round(t.look * 100, 1)}% alike` : ''}`); for (const l of (t.gone ?? []).slice(0, 6)) say(clip(`  - ${l}`)); for (const l of (t.came ?? []).slice(0, 6)) say(clip(`  + ${l}`)); }
+      for (const l of v.lies) say(`\nNOT TRUE  "${l.text}"\n  ${l.why}`);
       for (const c of v.claims.filter((x) => x.unchecked)) say(`unchecked  "${c.text}": ${c.unchecked}`);
       say({ true: '\nStill true.', drifted: '\nStill true, but the output changed. Consider filming it again.', stale: '\nThe film is out of date.' }[v.verdict]);
     }

@@ -1,0 +1,171 @@
+{
+  "title": "dupes",
+  "promise": "Finds the same file saved under different names.",
+  "made": "2026-12-28T00:15:09.104Z",
+  "tools": {
+    "launch": "0.1.0",
+    "hyperframes": "0.10.79"
+  },
+  "takesFingerprint": "9d4191c4a0ec",
+  "verdict": "true",
+  "claims": [
+    {
+      "scene": "names",
+      "text": "Three of these are the same file.",
+      "take": "run",
+      "status": "proved",
+      "evidence": "413.0 kB, 3 copies"
+    },
+    {
+      "scene": "contents",
+      "text": "It compares contents, not names.",
+      "take": "run",
+      "status": "proved",
+      "evidence": "cover-final.png"
+    },
+    {
+      "scene": "end",
+      "text": "dupes",
+      "status": "voice"
+    },
+    {
+      "scene": "end",
+      "text": "python3 dupes.py <folder>",
+      "take": "run",
+      "status": "proved",
+      "evidence": "$ python3 dupes.py assets"
+    },
+    {
+      "scene": "end",
+      "text": "One Python file. No dependencies.",
+      "take": "imports",
+      "status": "proved",
+      "evidence": "import hashlib, os, sys"
+    },
+    {
+      "scene": "end",
+      "text": "Deletes nothing.",
+      "take": "after",
+      "status": "proved",
+      "evidence": "og-image.png"
+    }
+  ],
+  "outputs": [
+    {
+      "file": "launch.mp4",
+      "sha256": "0e0ea6254e041ea3dd1a0ec9e9b3e19c84a93753d218a4a8ea4cbf7c99281ebb",
+      "duration": 20.4,
+      "size": "1920 x 1080"
+    },
+    {
+      "file": "launch-vertical.mp4",
+      "sha256": "ffa3f668893f5fd3e58608161e065d97c49db17fddcd4107a8a8bda0adbcb75e",
+      "duration": 20.4,
+      "size": "1080 x 1920"
+    },
+    {
+      "file": "launch-loop.mp4",
+      "sha256": "b197a732148a5f03bb771ebc52c8635b3503c25c2c8a0e763a39444aac2474d6",
+      "duration": 8.4,
+      "size": "1920 x 1080"
+    },
+    {
+      "file": "launch-loop.webp",
+      "sha256": "f8f0845f8e96afea73420992f5ca83809a8e92ac4de5cbfde325f3a5e41b5f5a"
+    }
+  ],
+  "takes": [
+    {
+      "id": "names",
+      "kind": "terminal",
+      "source": "captured",
+      "filmed": "2026-12-28T00:05:02.236Z",
+      "revision": {
+        "commit": "053fa0a62e012909cac9ca0518eba3c6e6d99b62",
+        "dirty": false,
+        "content": "f168c05ae9a7f890ce5196c6e1f39cfff64889839af593d02033ff604c795bb8"
+      },
+      "commands": [
+        "ls -1 assets"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "network": "cut off",
+      "duration": 1.53,
+      "files": {
+        "session.cast": "f2786cbb133e772f2a5d909347306bae3c7a93f8e290a4f32acf02f5c54fa40a",
+        "take.json": "873b0ce94d3abef5cb49da67754153aa07641ae8537da7cc4d0bd75273b11291"
+      }
+    },
+    {
+      "id": "run",
+      "kind": "terminal",
+      "source": "captured",
+      "filmed": "2026-12-28T00:05:04.117Z",
+      "revision": {
+        "commit": "053fa0a62e012909cac9ca0518eba3c6e6d99b62",
+        "dirty": false,
+        "content": "f168c05ae9a7f890ce5196c6e1f39cfff64889839af593d02033ff604c795bb8"
+      },
+      "commands": [
+        "python3 dupes.py assets"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "network": "cut off",
+      "duration": 2.888,
+      "files": {
+        "session.cast": "0a87767ee6194eebbea6b5763bb26a2658e353579cd02923f452ee576e5222f0",
+        "take.json": "ef4661770d089840add8227a532dc94dd3607cb078043d38603bf558edb8f638"
+      }
+    },
+    {
+      "id": "after",
+      "kind": "terminal",
+      "source": "captured",
+      "filmed": "2026-12-28T00:05:07.332Z",
+      "revision": {
+        "commit": "053fa0a62e012909cac9ca0518eba3c6e6d99b62",
+        "dirty": false,
+        "content": "f168c05ae9a7f890ce5196c6e1f39cfff64889839af593d02033ff604c795bb8"
+      },
+      "commands": [
+        "ls -1 assets"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "network": "cut off",
+      "duration": 1.53,
+      "files": {
+        "session.cast": "43120b8613b741870aa254082d9d3d7984f945f5fe4226059464b7af9e56950d",
+        "take.json": "6c93125f734b80bfdce74b0d6f6aef4129e05381f2c880bd41d3d0abc0db0ae5"
+      }
+    },
+    {
+      "id": "imports",
+      "kind": "terminal",
+      "source": "captured",
+      "filmed": "2026-12-28T00:05:09.174Z",
+      "revision": {
+        "commit": "053fa0a62e012909cac9ca0518eba3c6e6d99b62",
+        "dirty": false,
+        "content": "f168c05ae9a7f890ce5196c6e1f39cfff64889839af593d02033ff604c795bb8"
+      },
+      "commands": [
+        "grep import dupes.py"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "network": "cut off",
+      "duration": 1.865,
+      "files": {
+        "session.cast": "b9c4fc43e27c7d1a280ca12d602b86e9a375e8e968a91e2e4835fb2cd9ef922e",
+        "take.json": "6a00e6ef6fffed76207ca43d0a24be09821b0db2eeaacac5cf2aca591213c218"
+      }
+    }
+  ]
+}

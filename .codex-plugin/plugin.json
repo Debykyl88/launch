@@ -1,0 +1,7 @@
+{
+  "name": "launch",
+  "version": "0.1.0",
+  "description": "Films your repo doing what it says, cuts it into an editable launch video, and tells you when the video stops being true.",
+  "license": "MIT",
+  "skills": "./skills/"
+}

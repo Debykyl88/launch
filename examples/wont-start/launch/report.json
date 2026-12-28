@@ -1,0 +1,34 @@
+{
+  "title": "harbour-board",
+  "promise": "Late boats move to the top on their own.",
+  "made": "2026-12-28T00:09:39.315Z",
+  "tools": {
+    "launch": "0.1.0",
+    "hyperframes": "0.10.79"
+  },
+  "takesFingerprint": "4f53cda18c2b",
+  "verdict": null,
+  "claims": [
+    {
+      "scene": "board",
+      "text": "Late boats move to the top",
+      "take": "board",
+      "status": "pending",
+      "why": "take \"board\" is not filmed"
+    },
+    {
+      "scene": "close",
+      "text": "harbour-board",
+      "status": "voice"
+    }
+  ],
+  "outputs": [
+    {
+      "file": "animatic.mp4",
+      "sha256": "1dd5303a59b103d1b4264ca39ba98e6b0ca9183ca4ce02820b244013650e7876",
+      "duration": 9,
+      "size": "1920 x 1080"
+    }
+  ],
+  "takes": []
+}

@@ -1,0 +1,25 @@
+{
+  "csv": {
+    "sealed": "2026-12-27T23:54:00.062Z",
+    "files": {
+      "session.cast": "2332ee1db868efd33d71dc15c2eed8494ef5a6d672cfc70cf8f35cb0aa7c7932",
+      "take.json": "83420699d1783e0b682b5e4e99a8beb17d7fbeefc7489d63e9e828d52b17fb49"
+    }
+  },
+  "run": {
+    "sealed": "2026-12-27T23:54:04.306Z",
+    "files": {
+      "session.cast": "c98ff279866ca8172d44ced86e400aa5cd14e83ff0ca100617367315fd4b60b6",
+      "take.json": "e35459114d95baea4e32473c3d95fc06113177cc1a7d3db28a69485e2d7dcf3a"
+    }
+  },
+  "chart": {
+    "sealed": "2026-12-27T23:54:18.150Z",
+    "files": {
+      "end.png": "43f17694a44894f369e9fbdb43bdfa9f9bcf44fc7106d7549d825cce87bcfedc",
+      "footage.mp4": "5f48a269aee6a664f75543a0d30ac7508455b25bff38dcaaec61eae6c9597ec3",
+      "page.json": "176a2c60c29bda46c720bedd7cf5d3f872c8712cd9491a53d72b9a1224dd9c82",
+      "take.json": "3c6cc59e8b947edaf4a2f3de50171ebcf4fedf8e317724010e5dd304398b2109"
+    }
+  }
+}

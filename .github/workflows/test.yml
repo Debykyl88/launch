@@ -1,0 +1,22 @@
+name: test
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      HYPERFRAMES_NO_TELEMETRY: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: npm ci --prefix skills/launch
+      - run: node skills/launch/scripts/launch.mjs doctor
+      - run: npm test
+      - name: Is the example's film still true?
+        run: node skills/launch/scripts/launch.mjs verify --dir examples/ridge/launch

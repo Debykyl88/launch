@@ -1,0 +1,39 @@
+{
+  "format": "loop",
+  "size": [
+    1920,
+    1080
+  ],
+  "fps": 30,
+  "duration": 8.3,
+  "takes": "1abb84eedf92",
+  "uses": [
+    "csv",
+    "chart"
+  ],
+  "pending": [],
+  "notes": [],
+  "kept": [],
+  "scenes": [
+    {
+      "id": "search",
+      "duration": 2.6
+    },
+    {
+      "id": "chart",
+      "duration": 5
+    },
+    {
+      "id": "again",
+      "duration": 0.7
+    }
+  ],
+  "files": {
+    "compositions/search.html": "7393c63efe001e0ecc94fb8c14a951e05819634aba664a55c855ff7fe10c3cb4",
+    "compositions/chart.html": "dcdd5e5bf0fdfb129b3c6e67e7bd2169cc6752b6ff9feefeedeef57fcf9e8fa8",
+    "compositions/again.html": "a0a4a9cdaae4c7bedb385760b99dad76bd3a4be1d1859cc4d756e2e2c751ca24",
+    "index.html": "4252907bc7f0f0e5a3f73d4e51b27902b6c66f615083e0646b6cd1337f2dd926",
+    "hyperframes.json": "e246f6b9fce32c6fcb0cff56198e5fe5105b1c2c4e138254732b6eb21ef37c7e",
+    "package.json": "a4a8443596bd82a61a79f85e85896703e465873892007030a8380ecdb6bc8d00"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "kind": "page",
+  "source": "captured",
+  "filmed": "2026-12-27T23:54:04.306Z",
+  "revision": {
+    "commit": "b9a137740c36eccb829972e77d14596cc9d46a56",
+    "dirty": true,
+    "content": "0a3ead423f5cb9e307496acd366b4e333ae39b11dbda219e8f68cef8af9eb70e"
+  },
+  "duration": 6.445,
+  "drawnFrames": 121,
+  "problems": [],
+  "network": "page: this machine only",
+  "opened": "trams.html",
+  "commands": [],
+  "steps": [
+    {
+      "wait": 3
+    },
+    {
+      "mark": "drawn"
+    },
+    {
+      "hover": [
+        285,
+        262
+      ],
+      "over": 1.1
+    },
+    {
+      "mark": "value"
+    },
+    {
+      "wait": 2.2
+    }
+  ],
+  "approved": "by --yes",
+  "tools": {
+    "launch": "0.1.0",
+    "hyperframes": "0.10.79",
+    "node": "v22.24.0"
+  },
+  "secrets": []
+}

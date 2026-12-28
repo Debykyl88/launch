@@ -1,0 +1,78 @@
+{
+  "repo": "..",
+  "setup": [],
+  "takes": {
+    "csv": {
+      "kind": "terminal",
+      "cols": 112,
+      "rows": 17,
+      "shows": "the input file, as it is",
+      "steps": [
+        {
+          "wait": 0.4
+        },
+        {
+          "run": "cat trams.csv"
+        },
+        {
+          "wait": 0.8
+        }
+      ]
+    },
+    "run": {
+      "kind": "terminal",
+      "cols": 48,
+      "rows": 9,
+      "shows": "the one command, and what it says",
+      "steps": [
+        {
+          "wait": 0.5
+        },
+        {
+          "run": "node ridge.mjs trams.csv"
+        },
+        {
+          "mark": "done"
+        },
+        {
+          "wait": 1.6
+        }
+      ]
+    },
+    "chart": {
+      "kind": "page",
+      "open": "trams.html",
+      "viewport": [
+        1280,
+        720
+      ],
+      "shows": "the chart drawing itself, then the pointer on the odd ridge",
+      "regions": {
+        "night": "[data-row='Night Market']",
+        "chart": "svg",
+        "value": "#tip"
+      },
+      "steps": [
+        {
+          "wait": 3.0
+        },
+        {
+          "mark": "drawn"
+        },
+        {
+          "hover": [
+            285,
+            262
+          ],
+          "over": 1.1
+        },
+        {
+          "mark": "value"
+        },
+        {
+          "wait": 2.2
+        }
+      ]
+    }
+  }
+}

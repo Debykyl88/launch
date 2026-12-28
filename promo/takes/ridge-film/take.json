@@ -1,0 +1,15 @@
+{
+  "kind": "video",
+  "source": "supplied",
+  "by": "Launch, first pass on examples/ridge",
+  "note": "Half a second of the first pass's film, from 2 s",
+  "licence": "MIT, this repository",
+  "filmed": null,
+  "original": "ridge-film-2s.mp4",
+  "file": "footage.mp4",
+  "size": [
+    1920,
+    1080
+  ],
+  "duration": 0.5
+}

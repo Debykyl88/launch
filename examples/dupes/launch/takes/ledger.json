@@ -1,0 +1,30 @@
+{
+  "names": {
+    "sealed": "2026-12-28T00:05:04.117Z",
+    "files": {
+      "session.cast": "f2786cbb133e772f2a5d909347306bae3c7a93f8e290a4f32acf02f5c54fa40a",
+      "take.json": "873b0ce94d3abef5cb49da67754153aa07641ae8537da7cc4d0bd75273b11291"
+    }
+  },
+  "run": {
+    "sealed": "2026-12-28T00:05:07.332Z",
+    "files": {
+      "session.cast": "0a87767ee6194eebbea6b5763bb26a2658e353579cd02923f452ee576e5222f0",
+      "take.json": "ef4661770d089840add8227a532dc94dd3607cb078043d38603bf558edb8f638"
+    }
+  },
+  "after": {
+    "sealed": "2026-12-28T00:05:09.174Z",
+    "files": {
+      "session.cast": "43120b8613b741870aa254082d9d3d7984f945f5fe4226059464b7af9e56950d",
+      "take.json": "6c93125f734b80bfdce74b0d6f6aef4129e05381f2c880bd41d3d0abc0db0ae5"
+    }
+  },
+  "imports": {
+    "sealed": "2026-12-28T00:05:11.364Z",
+    "files": {
+      "session.cast": "b9c4fc43e27c7d1a280ca12d602b86e9a375e8e968a91e2e4835fb2cd9ef922e",
+      "take.json": "6a00e6ef6fffed76207ca43d0a24be09821b0db2eeaacac5cf2aca591213c218"
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "format": "loop",
+  "size": [
+    1920,
+    1080
+  ],
+  "fps": 30,
+  "duration": 8.3,
+  "takes": "c50e17be5e02",
+  "uses": [
+    "readme",
+    "ridge-loop"
+  ],
+  "pending": [],
+  "notes": [
+    "loop: \"ridge-loop\" is placed into the player on \"readme\""
+  ],
+  "kept": [],
+  "scenes": [
+    {
+      "id": "loop",
+      "duration": 8.3
+    }
+  ],
+  "files": {
+    "compositions/loop.html": "e9954d8f65922d80432aa8121419f2d3f33c5e407578729c187efc1331f33a57",
+    "index.html": "e0bee6650029c98b325f8c43419c8bfff0df8c46735fbd78d2e6ab82d55ee2dc",
+    "hyperframes.json": "e246f6b9fce32c6fcb0cff56198e5fe5105b1c2c4e138254732b6eb21ef37c7e",
+    "package.json": "a4a8443596bd82a61a79f85e85896703e465873892007030a8380ecdb6bc8d00"
+  }
+}

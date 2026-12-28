@@ -1,0 +1,13 @@
+{
+  "audience": "developers who maintain something good that nobody understands from its README",
+  "problem": "Demo videos are slow to make, and nobody notices when they stop being true.",
+  "action": "Launch runs the project, films it, and later runs it again.",
+  "result": "A film with proof behind every line, which reports itself when the project changes.",
+  "openings": [
+    { "line": "Who made this demo?", "firstFrame": "The best part of ridge's film, full screen. Then the camera backs out and it is a picture in a README.", "clarity": 4, "visual": 5, "provable": 5 },
+    { "line": "NOT TRUE", "firstFrame": "A terminal accusing a launch video of lying.", "clarity": 3, "visual": 4, "provable": 5 }
+  ],
+  "chosen": 0,
+  "why": "The viewer has already judged the result before learning a tool made it. The accusation is stronger as the turn near the end, once there is a film to accuse.",
+  "close": "/launch ./your-repo"
+}

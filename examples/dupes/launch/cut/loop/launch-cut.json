@@ -1,0 +1,39 @@
+{
+  "format": "loop",
+  "size": [
+    1920,
+    1080
+  ],
+  "fps": 30,
+  "duration": 8.4,
+  "takes": "9d4191c4a0ec",
+  "uses": [
+    "names",
+    "run"
+  ],
+  "pending": [],
+  "notes": [],
+  "kept": [],
+  "scenes": [
+    {
+      "id": "names",
+      "duration": 2.2
+    },
+    {
+      "id": "run",
+      "duration": 5.2
+    },
+    {
+      "id": "again",
+      "duration": 1
+    }
+  ],
+  "files": {
+    "compositions/names.html": "60bb18fcf1332b9620776a941b54d52d428bae236a26b7cecf4c846812c21f25",
+    "compositions/run.html": "a8b97a5b9b23ac44723e4d708fd9cadb2c47eebf4fe6e7ea2a5b3407c1e09707",
+    "compositions/again.html": "10df883041a25dd8c3769432e3962709e0b33cd678e14f733a38cbc7a04bf920",
+    "index.html": "e36d526db4c28d216579ff13907de566186e0b7edc4aa93d7598b46511b26251",
+    "hyperframes.json": "e246f6b9fce32c6fcb0cff56198e5fe5105b1c2c4e138254732b6eb21ef37c7e",
+    "package.json": "a4a8443596bd82a61a79f85e85896703e465873892007030a8380ecdb6bc8d00"
+  }
+}

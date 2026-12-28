@@ -2,17 +2,17 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { ffmpeg, openBrowser, round, writeJson, Stop } from './util.mjs';
+import { ffmpeg, openBrowser, probe, round, writeJson, Stop } from './util.mjs';
 
 const sleep = (s) => new Promise((r) => setTimeout(r, s * 1000));
 const ease = (u) => (u < 0.5 ? 4 * u ** 3 : 1 - (-2 * u + 2) ** 3 / 2);
 
 export async function filmBrowser({ url, dir, viewport = [1280, 720], scale = 2, steps, regions = {}, offline, ready }) {
   const [width, height] = viewport;
-  const browser = await openBrowser({ width, height, scale, offline });
+  const browser = await openBrowser({ width, height, scale, offline, film: true });
   const tmp = mkdtempSync(join(tmpdir(), 'launch-frames-'));
   try {
-    const page = await browser.newPage();
+    const [page] = await browser.pages();
     const problems = [];
     page.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
     page.on('requestfailed', (r) => problems.push(`request failed: ${r.url().slice(0, 200)} (${r.failure()?.errorText})`));
@@ -128,6 +128,8 @@ export async function filmBrowser({ url, dir, viewport = [1280, 720], scale = 2,
     list.push(`file ${String(frames.length - 1).padStart(6, '0')}.jpg`);
     writeFileSync(join(tmp, 'list.txt'), list.join('\n'));
     ffmpeg(['-f', 'concat', '-i', join(tmp, 'list.txt'), '-vf', 'fps=60,scale=trunc(iw/2)*2:trunc(ih/2)*2:out_color_matrix=bt709:out_range=tv,format=yuv420p', '-t', String(duration), '-c:v', 'libx264', '-preset', 'medium', '-crf', '12', '-g', '30', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-movflags', '+faststart', join(dir, 'footage.mp4')]);
+    const got = probe(join(dir, 'footage.mp4'));
+    if (Math.abs(got.width - width * scale) > 2) throw new Stop(`Chrome filmed ${got.width} pixels across instead of ${width * scale}`, 'Set "scale": 1 for this take, or use another Chrome.');
     writeJson(join(dir, 'page.json'), { size: [width, height], scale, duration, marks, regions: boxes, pointer, texts, drawnFrames: frames.length - from });
     return { duration, problems, drawnFrames: frames.length - from };
   } finally {

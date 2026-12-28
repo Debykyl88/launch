@@ -1,0 +1,64 @@
+{
+  "format": "wide",
+  "size": [
+    1920,
+    1080
+  ],
+  "fps": 30,
+  "duration": 29.4,
+  "takes": "c50e17be5e02",
+  "uses": [
+    "readme",
+    "ridge-loop",
+    "shoot",
+    "csv",
+    "run",
+    "chart",
+    "retitle",
+    "ridge-film",
+    "ridge-retitled",
+    "stale"
+  ],
+  "pending": [],
+  "notes": [
+    "reveal: \"ridge-loop\" is placed into the player on \"readme\"",
+    "\"shoot\": waits longer than 0.42 s are shortened (24.9 s to 3.3 s)",
+    "\"retitle\": waits longer than 0.5 s are shortened (55.5 s to 5.4 s)",
+    "new-words: \"retitle\" plays at 1.15x",
+    "\"stale\": waits longer than 0.5 s are shortened (26.9 s to 4.9 s)",
+    "stale: \"stale\" plays at 1.2x"
+  ],
+  "kept": [],
+  "scenes": [
+    {
+      "id": "reveal",
+      "duration": 7.4
+    },
+    {
+      "id": "film-it",
+      "duration": 5.4
+    },
+    {
+      "id": "new-words",
+      "duration": 6.6
+    },
+    {
+      "id": "stale",
+      "duration": 6.4
+    },
+    {
+      "id": "close",
+      "duration": 3.6
+    }
+  ],
+  "files": {
+    "compositions/reveal.html": "9cb33b7ed842aa753e273b6055801dcc9afcbe7cb285006c4ec1e38df47aefaf",
+    "compositions/film-it.html": "31f2d3a8d09e237fce03a5ac5cb4ea1ae782211d8f67dc8cb569c741c8810de2",
+    "compositions/new-words.html": "b639c9bc8d248bdc138d59789605eaa7a8b794c6c874966c382b5d10ae806d12",
+    "compositions/stale.html": "a8ea7a0529a4c7d1989dcf984f5801477e5b318c0dc57afc0d5f92698c9a8923",
+    "compositions/close.html": "576d8656d18f646178abc334744ff0d50cceca4842e768814ddd9f01d22a7d2a",
+    "index.html": "e2d1e5afc12d7ce7d4920a0a393eda703e47322fc5aa9c31988558cf19557081",
+    "hyperframes.json": "e246f6b9fce32c6fcb0cff56198e5fe5105b1c2c4e138254732b6eb21ef37c7e",
+    "package.json": "040b4a7418d85699ad1ae21a2bd9a2a44125d9b2a44339b4749f1ffbca1abb52"
+  }
+}

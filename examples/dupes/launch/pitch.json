@@ -1,0 +1,13 @@
+{
+  "audience": "developers",
+  "problem": "A project folder fills up with the same image under different names, and the names do not tell you which.",
+  "action": "Run python3 dupes.py on the folder.",
+  "result": "The three names that are one file, and the space the extra copies take.",
+  "openings": [
+    { "line": "Three of these are the same file.", "firstFrame": "Seven file names, very large, and that sentence. The viewer starts guessing; team.png and team-2.png are the wrong guess.", "clarity": 5, "visual": 4, "provable": 5 },
+    { "line": "825.9 kB wasted.", "firstFrame": "The last line of the output filling the screen, then the folder it came from.", "clarity": 2, "visual": 4, "provable": 5 }
+  ],
+  "chosen": 0,
+  "why": "It hands over the problem as a puzzle that cannot be solved by reading the names, which is the reason to use the tool. The number alone does not say wasted by what.",
+  "close": "The name and the command. The repository has no public address, so none is shown."
+}

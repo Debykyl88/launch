@@ -75,7 +75,7 @@ table{width:100%;border-collapse:collapse}th{text-align:left;font-weight:650}td,
 ${d.claims.map((c) => `<tr><td>${esc(c.text)}</td><td class="st${['false', 'unproved', 'pending'].includes(c.status) ? ' bad' : ''}">${STATUS[c.status]}</td><td>${c.evidence ? `<code>${esc(c.evidence)}</code>${c.take ? ` in take ${esc(c.take)}` : ''}` : esc(c.status === 'voice' ? 'Claims nothing about the product' : c.why ?? '')}</td></tr>`).join('\n')}
 </tbody></table>
 <h2>What was filmed</h2>
-${d.takes.map((t) => `<section class="take"><img src="${thumbs[t.id]}" alt="Last frame of take ${esc(t.id)}"><div><h3 id="take-${esc(t.id)}">${ring}${esc(t.id)}</h3><dl>
+${d.takes.length ? '' : '<p>Nothing yet. <code>BLOCKED.md</code> says what is missing, if filming stopped.</p>'}${d.takes.map((t) => `<section class="take"><img src="${thumbs[t.id]}" alt="Last frame of take ${esc(t.id)}"><div><h3 id="take-${esc(t.id)}">${ring}${esc(t.id)}</h3><dl>
 <dt>Source</dt><dd>${t.source === 'captured' ? 'Filmed by Launch from a real run' : `Supplied by ${esc(t.by ?? 'the user')}. Launch did not see it run`}</dd>
 ${t.commands.length ? `<dt>Ran</dt><dd>${t.commands.map((c) => `<code>${esc(c)}</code>`).join('<br>')}</dd>` : ''}${t.opened ? `<dt>Opened</dt><dd><code>${esc(t.opened)}</code></dd>` : ''}
 ${t.exitCodes?.length ? `<dt>Exit codes</dt><dd>${t.exitCodes.join(', ')}</dd>` : ''}<dt>Length</dt><dd>${round(t.duration, 1)} s</dd>

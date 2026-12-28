@@ -1,0 +1,36 @@
+{
+  "kind": "terminal",
+  "source": "captured",
+  "filmed": "2026-12-27T23:53:57.378Z",
+  "revision": {
+    "commit": "b9a137740c36eccb829972e77d14596cc9d46a56",
+    "dirty": true,
+    "content": "0a3ead423f5cb9e307496acd366b4e333ae39b11dbda219e8f68cef8af9eb70e"
+  },
+  "duration": 2.333,
+  "exitCodes": [
+    0
+  ],
+  "network": "cut off",
+  "commands": [
+    "cat trams.csv"
+  ],
+  "steps": [
+    {
+      "wait": 0.4
+    },
+    {
+      "run": "cat trams.csv"
+    },
+    {
+      "wait": 0.8
+    }
+  ],
+  "approved": "by --yes",
+  "tools": {
+    "launch": "0.1.0",
+    "hyperframes": "0.10.79",
+    "node": "v22.24.0"
+  },
+  "secrets": []
+}

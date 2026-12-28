@@ -108,6 +108,9 @@
       root.style.clipPath = clip; root.style.opacity = opacity;
 
       for (const p of plates) {
+        const out = t < (p.show ?? 0) || t >= (p.gone ?? Infinity);
+        p.el.style.opacity = out ? 0 : 1;
+        if (out) { p.view ??= p.camera[0]; continue; }
         const time = takeTime(p, t), c = camera(p.camera, t), [, , w, h] = p.box;
         p.view = c;
         p.world.style.transform = `translate(${w / 2 - c.x * c.s}px, ${h / 2 - c.y * c.s}px) scale(${c.s})`;
@@ -163,10 +166,11 @@
       if (t < 0 || t >= s.spec.duration) continue;
       const settling = s.spec.enter && t < s.spec.enter.over;
       const texts = s.texts.filter((x) => t >= x.at + x.over && t < x.until).map((x) => {
-        const b = x.el.getBoundingClientRect(), range = document.createRange();
-        range.selectNodeContents(x.el);
-        const slack = parseFloat(getComputedStyle(x.el).fontSize) * 0.12; // the reveal mask reaches this far past the letters
-        const g = range.getBoundingClientRect(), r = { x: g.x + slack * 0.6, y: g.y + slack, right: g.right - slack * 0.6, bottom: g.bottom - slack * 1.3 };
+        const b = x.el.getBoundingClientRect(), range = document.createRange(), r = { x: Infinity, y: Infinity, right: 0, bottom: 0 };
+        for (const line of x.el.querySelectorAll('.li')) { // the letters themselves, not the block around them
+          range.selectNodeContents(line);
+          for (const q of range.getClientRects()) { r.x = Math.min(r.x, q.x); r.y = Math.min(r.y, q.y); r.right = Math.max(r.right, q.right); r.bottom = Math.max(r.bottom, q.bottom); }
+        }
         r.width = r.right - r.x; r.height = r.bottom - r.y;
         return { id: x.id, box: [r.x, r.y, r.width, r.height], px: parseFloat(getComputedStyle(x.el).fontSize), spills: r.right > b.right + 2 || r.x < b.x - 2, outside: r.x < W * 0.03 || r.y < H * 0.03 || r.right > W * 0.97 || r.bottom > H * 0.97 };
       });

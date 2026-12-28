@@ -1,0 +1,67 @@
+{
+  "size": [
+    960,
+    1100
+  ],
+  "scale": 2,
+  "duration": 1.126,
+  "marks": {},
+  "regions": {
+    "film": [
+      {
+        "t": 0.002,
+        "box": [
+          80,
+          151.4,
+          800,
+          450
+        ]
+      },
+      {
+        "t": 1.014,
+        "box": [
+          80,
+          151.4,
+          800,
+          450
+        ]
+      }
+    ]
+  },
+  "pointer": [],
+  "texts": [
+    {
+      "t": 0.002,
+      "text": [
+        "ridge",
+        "Turns a CSV into a ridgeline chart and points at the row that does not fit.",
+        "node ridge.mjs trams.csv",
+        "It writes",
+        "trams.html",
+        ", one file with no dependencies. Open it, move over a ridge, read the value.",
+        "The first column names the row. Every other column is a number. The row whose shape agrees least with the others is drawn in amber and named in the terminal.",
+        "trams.csv",
+        "is invented: 14 tram stops that do not exist, boardings per hour.",
+        "node make-data.mjs",
+        "writes it again."
+      ]
+    },
+    {
+      "t": 1.014,
+      "text": [
+        "ridge",
+        "Turns a CSV into a ridgeline chart and points at the row that does not fit.",
+        "node ridge.mjs trams.csv",
+        "It writes",
+        "trams.html",
+        ", one file with no dependencies. Open it, move over a ridge, read the value.",
+        "The first column names the row. Every other column is a number. The row whose shape agrees least with the others is drawn in amber and named in the terminal.",
+        "trams.csv",
+        "is invented: 14 tram stops that do not exist, boardings per hour.",
+        "node make-data.mjs",
+        "writes it again."
+      ]
+    }
+  ],
+  "drawnFrames": 24
+}

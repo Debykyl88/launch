@@ -1,0 +1,15 @@
+{
+  "title": "harbour-board",
+  "promise": "Late boats move to the top on their own.",
+  "length": { "wide": [8, 30] },
+  "vertical": false,
+  "look": { "ground": "#0d3b3e", "ink": "#f2fbf7", "accent": "#ff7a59" },
+  "scenes": [
+    {
+      "id": "board", "duration": 6,
+      "shot": { "take": "board", "place": [0.05, 0.22, 0.9, 0.73] },
+      "text": { "text": "Late boats move to the top", "size": "l", "place": "top-left", "proof": { "take": "board", "seen": "a late row climbing to the top of the board" } }
+    },
+    { "id": "close", "duration": 3, "text": { "text": "harbour-board", "size": "xl", "place": "center", "voice": true } }
+  ]
+}

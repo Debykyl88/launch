@@ -36,6 +36,18 @@ export async function screens(castPath) {
   return { cols, rows, frames, marks, duration, size: [cols * CELL.w + CELL.pad * 2, rows * CELL.h + CELL.pad * 2] };
 }
 
+/** Shortens waits: nothing on screen changes for longer than `limit` seconds. Order and content stay as filmed. */
+export function trimIdle(take, limit) {
+  const knots = [[0, 0]];
+  let before = 0, now = 0;
+  for (const t of [...take.frames.map((f) => f.t), take.duration]) { now += Math.min(t - before, limit); before = t; knots.push([t, now]); }
+  const map = (t) => {
+    const i = knots.findLastIndex(([a]) => a <= t);
+    return round(Math.min(knots[i][1] + (t - knots[i][0]), knots[i + 1]?.[1] ?? Infinity));
+  };
+  return { ...take, frames: take.frames.map((f) => ({ ...f, t: map(f.t) })), marks: Object.fromEntries(Object.entries(take.marks).map(([k, v]) => [k, map(v)])), duration: round(now) };
+}
+
 /** One row as runs of same-looking text: [column, text, style]. */
 function readRow(line, cols) {
   if (!line) return [];
@@ -63,7 +75,14 @@ function readRow(line, cols) {
   return runs.map((r) => (r.key === '{}' ? [r.x, r.text] : [r.x, r.text, r.s]));
 }
 
-export const rowText = (runs) => runs.reduce((s, [x, t]) => s.padEnd(x) + t, '');
+export const rowText = (runs) => runs.map(([, t]) => t).join('');
+/** The cell where a character of a row sits: a wide character fills two. */
+function column(runs, index) {
+  let seen = 0;
+  for (const [x, t] of runs) { if (index < seen + t.length) return x + index - seen; seen += t.length; }
+  const [x, t] = runs.at(-1) ?? [0, ''];
+  return x + (/[\u1100-\uffdc]|[\ud800-\udbff]/.test(t) ? 2 : t.length);
+}
 
 /** The screen as text at a time. */
 export function screenAt(take, t) {
@@ -74,7 +93,7 @@ export function screenAt(take, t) {
     for (const [y, r] of Object.entries(f.rows)) rows[y] = r;
     cursor = f.cursor;
   }
-  return { text: rows.map(rowText), cursor };
+  return { text: rows.map(rowText), rows, cursor };
 }
 
 /** Every line that was ever on screen, once per screen state that showed it, in order. */
@@ -94,17 +113,17 @@ export function transcript(take) {
 export function findRegion(take, on, t) {
   const box = (x, y, w, h) => [CELL.pad + x * CELL.w, CELL.pad + y * CELL.h, w * CELL.w, h * CELL.h];
   if (on === 'screen') return [0, 0, ...take.size];
-  const { text } = screenAt(take, t);
+  const { text, rows } = screenAt(take, t);
   const used = text.map((l, y) => [l, y]).filter(([l]) => l.trim());
   if (on === 'output') {
     if (!used.length) return null;
-    const x = Math.min(...used.map(([l]) => l.search(/\S/))), w = Math.max(...used.map(([l]) => l.length));
+    const x = Math.min(...used.map(([l]) => l.search(/\S/))), w = Math.max(...used.map(([l, y]) => column(rows[y], l.length)));
     return box(x, used[0][1], w - x, used.at(-1)[1] - used[0][1] + 1);
   }
   const re = toRegex(on);
   for (const [l, y] of used) {
     const m = re.exec(l);
-    if (m && m[0].length) return box(m.index, y, [...m[0]].length, 1);
+    if (m && m[0].length) { const x = column(rows[y], m.index); return box(x, y, column(rows[y], m.index + m[0].length) - x, 1); }
   }
   return null;
 }

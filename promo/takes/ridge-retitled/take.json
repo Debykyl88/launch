@@ -1,0 +1,15 @@
+{
+  "kind": "video",
+  "source": "supplied",
+  "by": "Launch, first pass on examples/ridge",
+  "note": "The first 3 s of the first pass's film after its title was changed",
+  "licence": "MIT, this repository",
+  "filmed": null,
+  "original": "ridge-retitled-0-3s.mp4",
+  "file": "footage.mp4",
+  "size": [
+    1920,
+    1080
+  ],
+  "duration": 3
+}

@@ -1,0 +1,13 @@
+{
+  "audience": "people who run a small harbour",
+  "problem": "Passengers read a paper timetable and miss the boat that moved.",
+  "action": "A departure turns late.",
+  "result": "Its row climbs to the top of the board.",
+  "openings": [
+    { "line": "The 9:40 is late. Who knows?", "firstFrame": "The board, calm, one row changing colour.", "clarity": 5, "visual": 4, "provable": 0 },
+    { "line": "A paper timetable cannot move", "firstFrame": "The late row, already at the top.", "clarity": 4, "visual": 3, "provable": 0 }
+  ],
+  "chosen": 0,
+  "why": "It shows the change itself. Neither can be proved until the board is filmed.",
+  "close": "harbour-board"
+}

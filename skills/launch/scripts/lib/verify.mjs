@@ -6,6 +6,7 @@ import { refilm, readDemo } from './shoot.mjs';
 import { claims } from './claims.mjs';
 import { similarity } from './check.mjs';
 import { broken, loadTake } from './takes.mjs';
+import { rowText } from './terminal.mjs';
 import { round, Stop, toRegex } from './util.mjs';
 
 const VOLATILE = [
@@ -45,7 +46,7 @@ function finished(take) {
   let previous = '';
   const push = () => { for (const l of rows) if (l.trim() && !out.includes(l)) out.push(l); };
   for (const [i, f] of screen.frames.entries()) {
-    for (const [y, r] of Object.entries(f.rows)) rows[y] = r.reduce((s, [x, t]) => s.padEnd(x) + t, '');
+    for (const [y, r] of Object.entries(f.rows)) rows[y] = rowText(r);
     const next = screen.frames[i + 1];
     if (!next || next.cursor[1] !== f.cursor[1]) { const now = rows.join('\n'); if (now !== previous) push(); previous = now; }
   }

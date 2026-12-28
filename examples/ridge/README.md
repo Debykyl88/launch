@@ -2,6 +2,8 @@
 
 Turns a CSV into a ridgeline chart and points at the row that does not fit.
 
+![One of fourteen tram stops is busiest at 2 a.m. The chart finds it.](launch/out/launch-loop.webp)
+
 ```bash
 node ridge.mjs trams.csv
 ```

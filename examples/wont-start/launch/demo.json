@@ -1,0 +1,11 @@
+{
+  "repo": "..",
+  "takes": {
+    "board": {
+      "kind": "page",
+      "serve": { "run": "npm start", "port": 4310 },
+      "shows": "a boat turning late and moving to the top of the board",
+      "steps": [{ "wait": 4 }]
+    }
+  }
+}

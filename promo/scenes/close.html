@@ -1,0 +1,14 @@
+<style>
+#cl-name{position:absolute;left:0;right:0;top:225px;text-align:center;font:850 290px/1 Archivo;font-stretch:118%;letter-spacing:-.045em}
+#cl-ring{position:absolute;left:210px;top:90px;width:1500px;height:560px;overflow:visible}
+#cl-ring path{fill:none;stroke:#e0287d;stroke-width:14;stroke-linecap:round;stroke-dasharray:1 2}
+.vertical #cl-name{font-size:190px;top:640px}
+.vertical #cl-ring{left:40px;top:480px;width:1000px;height:500px}
+</style>
+<svg id="cl-ring" viewBox="0 0 1320 520" preserveAspectRatio="none"><path pathLength="1" d="M420 38C760-6 1218 40 1290 236 1346 402 900 500 560 486 210 474-6 372 22 228 52 84 420 14 760 26 900 32 1010 52 1086 84"/></svg>
+<div id="cl-name">Launch</div>
+<script>
+Launch.custom['close'] = (t, root, { at }) => {
+  root.querySelector('#cl-ring path').style.strokeDashoffset = 1 - at(t, 0.35, 0.8, 'inOut');
+};
+</script>

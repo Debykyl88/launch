@@ -1,0 +1,451 @@
+{
+  "title": "ridge",
+  "promise": "One command finds the row in your CSV that does not fit.",
+  "fps": 30,
+  "length": {
+    "wide": [
+      20,
+      30
+    ],
+    "loop": [
+      6,
+      10
+    ]
+  },
+  "look": {
+    "ground": "#10263b",
+    "ink": "#e6eef2",
+    "accent": "#ffb52e",
+    "display": "Barlow Semi Condensed",
+    "weight": 600,
+    "tracking": "-0.005em",
+    "leading": 0.98,
+    "fonts": [
+      {
+        "family": "Barlow Semi Condensed",
+        "file": "../font/barlow-600.woff2",
+        "weight": 600
+      }
+    ],
+    "terminal": {
+      "fg": "#8fb0c4"
+    }
+  },
+  "scenes": [
+    {
+      "id": "search",
+      "duration": 5.5,
+      "shot": {
+        "take": "csv",
+        "from": "end",
+        "camera": [
+          {
+            "on": "output",
+            "into": [
+              0,
+              0.015,
+              1,
+              0.63
+            ],
+            "fill": 0.93
+          },
+          {
+            "at": 0,
+            "over": 5.5,
+            "ease": "linear",
+            "on": "output",
+            "into": [
+              0,
+              0.015,
+              1,
+              0.63
+            ],
+            "fill": 0.985
+          }
+        ],
+        "keep": [
+          {
+            "on": "/^Night Market.*/"
+          }
+        ],
+        "vertical": {
+          "camera": [
+            {
+              "on": [
+                20,
+                50,
+                640,
+                430
+              ],
+              "into": [
+                0,
+                0.06,
+                1,
+                0.6
+              ],
+              "fill": 0.98
+            },
+            {
+              "at": 0,
+              "over": 5.5,
+              "ease": "linear",
+              "on": [
+                20,
+                50,
+                600,
+                430
+              ],
+              "into": [
+                0,
+                0.06,
+                1,
+                0.6
+              ],
+              "fill": 1
+            }
+          ],
+          "keep": [
+            {
+              "on": [
+                24,
+                220,
+                400,
+                28
+              ]
+            }
+          ]
+        }
+      },
+      "text": {
+        "text": "One of these stops\nis busiest at 2 a.m.",
+        "size": "xl",
+        "at": 0.5,
+        "proof": {
+          "take": "run",
+          "match": "Night Market does not fit: it peaks at 02"
+        },
+        "vertical": {
+          "size": 104
+        }
+      }
+    },
+    {
+      "id": "command",
+      "duration": 4.6,
+      "enter": "cut",
+      "shot": {
+        "take": "run",
+        "from": 0.35,
+        "camera": [
+          {
+            "on": "output",
+            "seenAt": "end",
+            "fill": 0.82
+          }
+        ],
+        "vertical": {
+          "camera": [
+            {
+              "on": "output",
+              "seenAt": "end",
+              "fill": 0.94
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "chart",
+      "duration": 7.4,
+      "shot": {
+        "take": "chart",
+        "camera": [
+          {
+            "on": "screen"
+          },
+          {
+            "at": 3.1,
+            "over": 1.4,
+            "on": [
+              60,
+              196,
+              700,
+              190
+            ],
+            "fill": 0.94
+          }
+        ],
+        "keep": [
+          {
+            "on": [
+              70,
+              240,
+              446,
+              116
+            ],
+            "from": 4.7
+          }
+        ],
+        "vertical": {
+          "camera": [
+            {
+              "on": [
+                56,
+                60,
+                720,
+                650
+              ],
+              "fill": 1
+            },
+            {
+              "at": 3.1,
+              "over": 1.4,
+              "on": [
+                70,
+                200,
+                470,
+                190
+              ],
+              "fill": 0.98
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "same-row",
+      "duration": 4,
+      "shots": [
+        {
+          "take": "csv",
+          "from": "end",
+          "place": [
+            0,
+            0.09,
+            1,
+            0.153
+          ],
+          "camera": [
+            {
+              "on": "/Night Market.*/",
+              "fill": 0.92
+            }
+          ],
+          "marks": [
+            {
+              "type": "spot",
+              "on": "/Night Market.*/",
+              "at": 0.1,
+              "over": 0.4,
+              "strength": 0.8
+            }
+          ],
+          "pointer": false,
+          "vertical": {
+            "place": [
+              0,
+              0.14,
+              1,
+              0.09
+            ],
+            "camera": [
+              {
+                "on": [
+                  24,
+                  216,
+                  560,
+                  28
+                ],
+                "fill": 0.92
+              }
+            ],
+            "keep": false
+          }
+        },
+        {
+          "take": "chart",
+          "from": "drawn",
+          "to": "drawn",
+          "place": [
+            0,
+            0.27,
+            1,
+            0.42
+          ],
+          "camera": [
+            {
+              "on": "night",
+              "fill": 0.94
+            }
+          ],
+          "pointer": false,
+          "vertical": {
+            "place": [
+              0,
+              0.26,
+              1,
+              0.36
+            ],
+            "camera": [
+              {
+                "on": [
+                  60,
+                  190,
+                  560,
+                  170
+                ],
+                "fill": 1
+              }
+            ]
+          }
+        }
+      ],
+      "text": {
+        "text": "Same row. Now you see it.",
+        "size": "xl",
+        "at": 0.3,
+        "voice": true,
+        "vertical": {
+          "size": 104,
+          "text": "Same row.\nNow you see it."
+        }
+      }
+    },
+    {
+      "id": "close",
+      "duration": 3.5,
+      "text": [
+        {
+          "id": "name",
+          "text": "ridge",
+          "size": 210,
+          "place": "left",
+          "at": 0.05,
+          "style": "margin-top:-110px",
+          "voice": true,
+          "vertical": {
+            "place": "top-left",
+            "style": "margin-top:150px"
+          }
+        },
+        {
+          "id": "try",
+          "text": "node ridge.mjs your.csv",
+          "size": 62,
+          "place": "left",
+          "at": 0.35,
+          "color": "#ffb52e",
+          "style": "margin-top:90px;font-family:'Commit Mono';letter-spacing:-0.03em",
+          "proof": {
+            "take": "run",
+            "match": "node ridge.mjs trams.csv"
+          },
+          "vertical": {
+            "place": "top-left",
+            "style": "margin-top:410px;font-family:'Commit Mono';letter-spacing:-0.03em"
+          }
+        }
+      ],
+      "shot": {
+        "take": "chart",
+        "from": "drawn",
+        "to": "drawn",
+        "place": [
+          0.5,
+          0,
+          0.5,
+          1
+        ],
+        "camera": [
+          {
+            "on": [
+              196,
+              130,
+              410,
+              461
+            ],
+            "fill": 1
+          },
+          {
+            "at": 0,
+            "over": 3.5,
+            "ease": "linear",
+            "on": [
+              196,
+              142,
+              392,
+              441
+            ],
+            "fill": 1
+          }
+        ],
+        "keep": false,
+        "pointer": false,
+        "vertical": {
+          "place": [
+            0,
+            0.4,
+            1,
+            0.6
+          ],
+          "camera": [
+            {
+              "on": [
+                196,
+                130,
+                430,
+                459
+              ],
+              "fill": 1
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "loop": {
+    "scenes": [
+      {
+        "use": "search",
+        "duration": 2.6
+      },
+      {
+        "use": "chart",
+        "duration": 5,
+        "enter": {
+          "type": "wipe",
+          "from": "left",
+          "over": 0.6
+        }
+      },
+      {
+        "use": "search",
+        "id": "again",
+        "duration": 0.7,
+        "text": [],
+        "enter": {
+          "type": "wipe",
+          "from": "left",
+          "over": 0.6
+        },
+        "shot": {
+          "take": "csv",
+          "from": "end",
+          "camera": [
+            {
+              "on": "output",
+              "into": [
+                0,
+                0.015,
+                1,
+                0.63
+              ],
+              "fill": 0.93
+            }
+          ],
+          "keep": false
+        }
+      }
+    ]
+  }
+}

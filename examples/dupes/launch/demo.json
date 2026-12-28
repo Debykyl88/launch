@@ -1,0 +1,70 @@
+{
+  "repo": "..",
+  "setup": [
+    "python3 - <<'PY'\nimport os, random, struct, zlib\ndef png(name, seed, w, h):\n    r = random.Random(seed)\n    raw = b\"\".join(b\"\\0\" + r.randbytes(w * 3) for _ in range(h))\n    part = lambda k, d: struct.pack(\">I\", len(d)) + k + d + struct.pack(\">I\", zlib.crc32(k + d))\n    open(\"assets/\" + name, \"wb\").write(b\"\\x89PNG\\r\\n\\x1a\\n\" + part(b\"IHDR\", struct.pack(\">IIBBBBB\", w, h, 8, 2, 0, 0, 0)) + part(b\"IDAT\", zlib.compress(raw)) + part(b\"IEND\", b\"\"))\nos.mkdir(\"assets\")\nfor n in (\"banner.png\", \"cover-final.png\", \"og-image.png\"): png(n, 1, 500, 275)\nfor i, n in enumerate((\"icon.png\", \"logo.png\", \"team.png\", \"team-2.png\")): png(n, 2 + i, 90 + 40 * i, 90 + 20 * i)\nPY"
+  ],
+  "takes": {
+    "names": {
+      "kind": "terminal",
+      "cols": 40,
+      "rows": 10,
+      "shows": "Seven image names in a folder",
+      "steps": [
+        {
+          "run": "ls -1 assets"
+        },
+        {
+          "wait": 0.4
+        }
+      ]
+    },
+    "run": {
+      "kind": "terminal",
+      "cols": 40,
+      "rows": 8,
+      "shows": "dupes names the three files that are one, and the waste",
+      "steps": [
+        {
+          "wait": 0.3
+        },
+        {
+          "run": "python3 dupes.py assets"
+        },
+        {
+          "mark": "done"
+        },
+        {
+          "wait": 0.8
+        }
+      ]
+    },
+    "after": {
+      "kind": "terminal",
+      "cols": 40,
+      "rows": 10,
+      "shows": "The same seven files, untouched after the run",
+      "steps": [
+        {
+          "run": "ls -1 assets"
+        },
+        {
+          "wait": 0.4
+        }
+      ]
+    },
+    "imports": {
+      "kind": "terminal",
+      "cols": 48,
+      "rows": 6,
+      "shows": "Everything dupes.py imports is in Python's standard library (proof only, not in the film)",
+      "steps": [
+        {
+          "run": "grep import dupes.py"
+        },
+        {
+          "wait": 0.3
+        }
+      ]
+    }
+  }
+}

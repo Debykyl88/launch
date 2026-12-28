@@ -68,14 +68,16 @@ export function findChrome() {
   return [...env, ...known].find((p) => existsSync(p));
 }
 
-export async function openBrowser({ width, height, scale = 1, offline = false }) {
+export async function openBrowser({ width, height, scale = 1, offline = false, film = false }) {
   const { default: puppeteer } = await import('puppeteer-core').catch(() => { throw new Stop('the runtime is not installed', 'Run `node scripts/launch.mjs setup` from the skill folder.'); });
   const executablePath = findChrome();
   if (!executablePath) throw new Stop('no Chrome or Chromium found', 'Install Chrome, or set LAUNCH_CHROME to its path.');
   const args = ['--hide-scrollbars', '--force-color-profile=srgb', '--disable-background-networking', '--no-first-run'];
   if (process.getuid?.() === 0) args.push('--no-sandbox'); // Chrome refuses its own sandbox as root
   if (offline) args.push('--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1');
-  return puppeteer.launch({ executablePath, headless: 'shell', args, defaultViewport: { width, height, deviceScaleFactor: scale } });
+  // Chrome's screencast ignores an emulated pixel ratio, so filming needs a real one.
+  if (film) args.push(`--force-device-scale-factor=${scale}`, `--window-size=${width},${height}`);
+  return puppeteer.launch({ executablePath, headless: 'shell', args, defaultViewport: { width, height, deviceScaleFactor: film ? 0 : scale } });
 }
 
 export function hyperframesBin() {
@@ -87,8 +89,9 @@ export const hyperframesVersion = () => readJson(join(SKILL, 'package.json')).de
 
 /** Runs the pinned HyperFrames. Its usage reporting stays off: a repo's name is not ours to send. */
 export function hyperframes(args, { cwd, onLine } = {}) {
+  const chrome = process.env.LAUNCH_CHROME; // otherwise HyperFrames picks: its own headless build renders about three times faster
   return new Promise((ok) => {
-    const child = spawn(process.execPath, [hyperframesBin(), ...args], { cwd, env: { ...process.env, HYPERFRAMES_NO_TELEMETRY: '1', DO_NOT_TRACK: '1' } });
+    const child = spawn(process.execPath, [hyperframesBin(), ...args], { cwd, env: { ...process.env, ...(chrome ? { PUPPETEER_EXECUTABLE_PATH: chrome } : {}), HYPERFRAMES_NO_TELEMETRY: '1', DO_NOT_TRACK: '1' } });
     let out = '', err = '';
     child.stdout.on('data', (d) => { out += d; onLine?.(String(d)); });
     child.stderr.on('data', (d) => { err += d; });

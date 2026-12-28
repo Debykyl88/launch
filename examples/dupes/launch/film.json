@@ -1,0 +1,403 @@
+{
+  "title": "dupes",
+  "promise": "Finds the same file saved under different names.",
+  "fps": 30,
+  "length": {
+    "wide": [
+      20,
+      24
+    ],
+    "vertical": [
+      20,
+      24
+    ],
+    "loop": [
+      6,
+      10
+    ]
+  },
+  "look": {
+    "ground": "#f7b9c4",
+    "ink": "#1c2a78",
+    "accent": "#e2341d",
+    "display": "Archivo",
+    "weight": 750,
+    "motion": "wipe",
+    "tracking": "-0.02em",
+    "leading": 1.02,
+    "mark": "#e2341d",
+    "markWidth": 5,
+    "css": ".lt{font-stretch:88%}",
+    "terminal": {
+      "weight": 700,
+      "ansi": [
+        "#1c2a78",
+        "#e2341d",
+        "#1c2a78",
+        "#1c2a78",
+        "#e2341d",
+        "#1c2a78",
+        "#1c2a78",
+        "#1c2a78",
+        "#1c2a78",
+        "#e2341d",
+        "#1c2a78",
+        "#1c2a78",
+        "#e2341d",
+        "#1c2a78",
+        "#1c2a78",
+        "#1c2a78"
+      ]
+    }
+  },
+  "scenes": [
+    {
+      "id": "names",
+      "duration": 3.0,
+      "shot": {
+        "take": "names",
+        "from": "end",
+        "to": "end",
+        "place": [
+          0.5,
+          0,
+          0.5,
+          1
+        ],
+        "vertical": {
+          "place": [
+            0,
+            0.36,
+            1,
+            0.64
+          ]
+        },
+        "camera": [
+          {
+            "on": [
+              24,
+              24,
+              180,
+              252
+            ],
+            "fill": 0.86
+          },
+          {
+            "at": 0,
+            "over": 3.0,
+            "ease": "linear",
+            "on": [
+              24,
+              24,
+              180,
+              252
+            ],
+            "fill": 0.92
+          }
+        ],
+        "loop": {
+          "camera": [
+            {
+              "on": [
+                24,
+                24,
+                180,
+                252
+              ],
+              "fill": 0.88
+            }
+          ]
+        }
+      },
+      "text": {
+        "text": "Three of these\nare the same file.",
+        "at": 0,
+        "motion": "cut",
+        "size": 118,
+        "width": 0.5,
+        "place": "left",
+        "proof": {
+          "take": "run",
+          "match": "3 copies"
+        },
+        "vertical": {
+          "place": "top-left",
+          "width": 0.9,
+          "size": 112
+        },
+        "loop": {
+          "at": 0.3,
+          "motion": "wipe"
+        }
+      }
+    },
+    {
+      "id": "run",
+      "duration": 6.6,
+      "shot": {
+        "take": "run",
+        "camera": [
+          {
+            "on": "/\\$ python3 dupes.py assets/",
+            "seenAt": "end",
+            "fill": 0.88
+          },
+          {
+            "at": 2.5,
+            "over": 0.8,
+            "on": [
+              24,
+              52,
+              216,
+              136
+            ],
+            "fill": 0.94,
+            "vertical": {
+              "fill": 0.88
+            }
+          }
+        ],
+        "marks": [
+          {
+            "type": "spot",
+            "on": [
+              24,
+              52,
+              216,
+              136
+            ],
+            "at": 2.5,
+            "over": 0.8,
+            "strength": 1
+          },
+          {
+            "type": "underline",
+            "on": [
+              144,
+              52,
+              96,
+              23.5
+            ],
+            "at": 4,
+            "over": 0.5
+          }
+        ]
+      }
+    },
+    {
+      "id": "cost",
+      "duration": 2.8,
+      "shot": {
+        "take": "run",
+        "from": "end",
+        "to": "end",
+        "camera": [
+          {
+            "on": "/825.9 kB wasted/",
+            "fill": 0.84
+          },
+          {
+            "at": 0,
+            "over": 2.8,
+            "ease": "linear",
+            "on": "/825.9 kB wasted/",
+            "fill": 0.9
+          }
+        ],
+        "marks": [
+          {
+            "type": "spot",
+            "on": [
+              24,
+              165,
+              180,
+              24
+            ],
+            "at": 0,
+            "over": 0,
+            "strength": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "contents",
+      "duration": 4.6,
+      "shot": {
+        "take": "after",
+        "from": "end",
+        "to": "end",
+        "place": [
+          0.5,
+          0,
+          0.5,
+          1
+        ],
+        "vertical": {
+          "place": [
+            0,
+            0.36,
+            1,
+            0.64
+          ]
+        },
+        "camera": [
+          {
+            "on": [
+              24,
+              24,
+              180,
+              252
+            ],
+            "fill": 0.92
+          }
+        ],
+        "marks": [
+          {
+            "type": "underline",
+            "on": [
+              24,
+              52,
+              120,
+              23.5
+            ],
+            "at": 0.3,
+            "over": 0.35
+          },
+          {
+            "type": "underline",
+            "on": [
+              24,
+              80,
+              180,
+              23.5
+            ],
+            "at": 0.6,
+            "over": 0.35
+          },
+          {
+            "type": "underline",
+            "on": [
+              24,
+              164,
+              144,
+              23.5
+            ],
+            "at": 0.9,
+            "over": 0.35
+          }
+        ]
+      },
+      "text": {
+        "text": "It compares\ncontents,\nnot names.",
+        "at": 0.9,
+        "size": 124,
+        "width": 0.5,
+        "place": "left",
+        "proof": {
+          "take": "run",
+          "match": "/^  cover-final\\.png$/"
+        },
+        "vertical": {
+          "place": "top-left",
+          "width": 0.9,
+          "size": 118
+        }
+      }
+    },
+    {
+      "id": "end",
+      "duration": 3.4,
+      "ground": "#ffd84a",
+      "enter": {
+        "type": "push",
+        "from": "bottom",
+        "over": 0.5
+      },
+      "css": "[data-launch-scene=end] .ll{overflow:visible}",
+      "text": [
+        {
+          "id": "name",
+          "text": "dupes",
+          "at": 0,
+          "motion": "cut",
+          "size": 330,
+          "place": "top-left",
+          "voice": true,
+          "style": "text-shadow:.045em .045em 0 #f7b9c4,.09em .09em 0 #fff",
+          "vertical": {
+            "size": 330,
+            "style": "top:480px;text-shadow:.045em .045em 0 #f7b9c4,.09em .09em 0 #fff"
+          }
+        },
+        {
+          "id": "command",
+          "text": "python3 dupes.py <folder>",
+          "at": 0.3,
+          "size": 84,
+          "place": "bottom-left",
+          "proof": {
+            "take": "run",
+            "match": "python3 dupes.py assets"
+          },
+          "style": "bottom:290px;font-family:'Commit Mono';letter-spacing:-.03em",
+          "vertical": {
+            "size": 66,
+            "style": "top:960px;bottom:auto;font-family:'Commit Mono';letter-spacing:-.03em"
+          }
+        },
+        {
+          "id": "facts",
+          "text": "One Python file. No dependencies.",
+          "at": 0.6,
+          "size": 66,
+          "place": "bottom-left",
+          "proof": {
+            "take": "imports",
+            "match": "import hashlib, os, sys"
+          },
+          "vertical": {
+            "text": "One Python file.\nNo dependencies.",
+            "size": 84,
+            "style": "top:1120px;bottom:auto"
+          },
+          "style": "bottom:180px"
+        },
+        {
+          "id": "safe",
+          "text": "Deletes nothing.",
+          "at": 0.9,
+          "size": 66,
+          "place": "bottom-left",
+          "style": "bottom:96px",
+          "proof": {
+            "take": "after",
+            "match": "og-image.png"
+          },
+          "vertical": {
+            "size": 84,
+            "style": "top:1313px;bottom:auto"
+          }
+        }
+      ]
+    }
+  ],
+  "loop": {
+    "scenes": [
+      {
+        "use": "names",
+        "duration": 2.2
+      },
+      {
+        "use": "run",
+        "duration": 5.2
+      },
+      {
+        "use": "names",
+        "id": "again",
+        "duration": 1,
+        "text": []
+      }
+    ]
+  }
+}

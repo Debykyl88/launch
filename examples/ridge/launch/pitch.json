@@ -1,0 +1,13 @@
+{
+  "audience": "developers who have just opened the README and own a CSV they have never really looked at",
+  "problem": "A row that behaves differently is invisible in a wall of numbers.",
+  "action": "node ridge.mjs trams.csv",
+  "result": "Fourteen ridges draw themselves. One rises where all the others are flat.",
+  "openings": [
+    { "line": "One of these stops is busiest at 2 a.m.", "firstFrame": "The whole CSV, edge to edge. The viewer starts searching it.", "clarity": 5, "visual": 4, "provable": 5 },
+    { "line": "Turn a CSV into a ridgeline chart", "firstFrame": "The finished chart, then back to the file.", "clarity": 4, "visual": 5, "provable": 5 }
+  ],
+  "chosen": 0,
+  "why": "It hands the viewer the problem instead of describing it. Failing to find the row for three seconds is the argument for the tool, and the terminal output proves the sentence.",
+  "close": "node ridge.mjs your.csv"
+}

@@ -2,7 +2,7 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { basename, join, relative, resolve } from 'node:path';
 import { esc, ffmpeg, jsonForScript, readJson, round, sha, SKILL, Stop, write, writeJson, hyperframesVersion } from './util.mjs';
-import { CELL } from './terminal.mjs';
+import { CELL, trimIdle } from './terminal.mjs';
 import { broken, loadTake, regionAt, takesPrint } from './takes.mjs';
 
 export const FORMATS = { wide: [1920, 1080], vertical: [1080, 1920], loop: [1920, 1080] };
@@ -70,7 +70,7 @@ export function solveView(take, box, key, region) {
 }
 
 function pencil([x, y, w, h], seed = 1) { // a loop drawn by hand: overshoots its start, never quite an ellipse
-  const n = (i) => Math.sin(seed * 12.9 + i * 78.2) * 0.5, rx = w / 2 + h * 0.55 + 6, ry = h / 2 + h * 0.42 + 4, cx = x + w / 2, cy = y + h / 2;
+  const n = (i) => Math.sin(seed * 12.9 + i * 78.2) * 0.5, rx = w / 2 + h * 0.55 + 6, ry = h / 2 + (h < 40 ? 7 : h * 0.42 + 4), /* one line of type: stay out of its neighbours */ cx = x + w / 2, cy = y + h / 2;
   const p = Array.from({ length: 15 }, (_, i) => { const a = -2.2 + (i / 12.4) * Math.PI * 2, g = 1 + n(i) * 0.05 + (i / 14) * 0.05; return [cx + Math.cos(a) * rx * g, cy + Math.sin(a) * ry * g]; });
   return p.reduce((d, q, i) => { if (!i) return `M${q.map((v) => v.toFixed(1))}`; const a = p[Math.max(0, i - 2)], b = p[i - 1], c = p[Math.min(p.length - 1, i + 1)]; return d + `C${[b[0] + (q[0] - a[0]) / 6, b[1] + (q[1] - a[1]) / 6, q[0] - (c[0] - b[0]) / 6, q[1] - (c[1] - b[1]) / 6, q[0], q[1]].map((v) => v.toFixed(1))}`; }, '');
 }
@@ -118,7 +118,16 @@ export async function cut(ws, format = 'wide', { force = false } = {}) {
   copyFileSync(join(SKILL, 'assets/stage.js'), join(dir, 'assets/stage.js'));
 
   const cache = {}, media = new Set(), pending = [], notes = [], files = {}, needed = new Set();
-  const get = async (id) => (cache[id] ??= (await loadTake(ws, id)) ?? { missing: true, id });
+  const get = async (id) => {
+    if (cache[id]) return cache[id];
+    const take = await loadTake(ws, id), idle = film.takes?.[id]?.idle;
+    if (take?.screen && idle) {
+      const screen = trimIdle(take.screen, idle);
+      notes.push(`"${id}": waits longer than ${idle} s are shortened (${round(take.duration, 1)} s to ${round(screen.duration, 1)} s)`);
+      Object.assign(take, { screen, marks: screen.marks, duration: screen.duration });
+    }
+    return (cache[id] = take ?? { missing: true, id });
+  };
   const still = (take, t) => { // the exact frame a shot starts or ends on
     const name = `assets/${take.id}-${Math.round(t * 1000)}.png`;
     if (!media.has(name)) {
@@ -152,19 +161,27 @@ export async function cut(ws, format = 'wide', { force = false } = {}) {
         continue;
       }
       needed.add(take.id);
-      const from = moment(take, shot.from, 0), to = moment(take, shot.to, take.duration), speed = shot.speed ?? 1, delay = shot.delay ?? 0;
+      const from = moment(take, shot.from, 0), to = moment(take, shot.to, take.duration), speed = shot.speed ?? 1, show = shot.at ?? 0, gone = shot.until ?? slot + 1, delay = shot.delay ?? show;
       if (to < from) throw new Stop(`scene "${s.id}": the shot ends before it starts`);
       if (speed !== 1) notes.push(`${s.id}: "${take.id}" plays at ${speed}x`);
       const when = (t) => Math.min(to, Math.max(from, from + (t - delay) * speed));
       const camera = (shot.camera ?? [{ on: 'screen' }]).map((k) => ({ at: k.at ?? 0, over: k.over ?? 0.9, ease: k.ease ?? 'inOut', ...solveView(take, box, k, regionAt(take, k.on ?? 'screen', k.seenAt !== undefined ? moment(take, k.seenAt) : when((k.at ?? 0) + (k.over ?? 0.9)))) }));
       camera[0].at = 0;
+      const last = Math.min(slot, gone);
       const density = take.kind === 'terminal' ? Infinity : take.kind === 'page' ? (readJson(join(take.dir, 'page.json')).scale ?? 1) : 1;
       const deepest = Math.max(...camera.map((k) => k.s));
       if (deepest > density * 1.35) notes.push(`${s.id}: the camera goes ${round(deepest / density, 1)}x past the footage's own pixels; it will look soft`);
       const lastCam = (shot.camera ?? []).at(-1);
-      const keep = (shot.keep === false ? [] : [].concat(shot.keep ?? { on: lastCam?.on ?? 'screen' })).map((k) => (typeof k === 'string' || Array.isArray(k) ? { on: k } : k)).map((k) => {
-        const kFrom = k.from ?? (lastCam?.at ? lastCam.at + (lastCam.over ?? 0.9) : 0);
-        return { on: k.on, from: kFrom, until: k.until ?? s.duration, box: regionAt(take, k.on, when(kFrom)) };
+      const keep = (shot.keep === false ? [] : [].concat(shot.keep ?? { on: lastCam?.on ?? 'screen' })).map((k) => (typeof k === 'string' || Array.isArray(k) ? { on: k } : k)).flatMap((k) => {
+        const kFrom = Math.max(show, k.from ?? (lastCam?.at ? lastCam.at + (lastCam.over ?? 0.9) : 0));
+        const until = Math.min(k.until ?? s.duration, gone), parts = [{ on: k.on, from: kFrom, until, box: regionAt(take, k.on, when(kFrom)) }];
+        for (let t = kFrom + 0.25; t < until; t += 0.25) { // output grows and things move: follow the region, do not trust its first shape
+          let b;
+          try { b = regionAt(take, k.on, when(t)); } catch { break; }
+          const p = parts.at(-1);
+          if (b.some((v, i) => Math.abs(v - p.box[i]) > 1)) { p.until = round(t); parts.push({ on: k.on, from: round(t), until, box: b }); }
+        }
+        return parts;
       });
       const markSpecs = (shot.marks ?? []).map((m) => ({ type: m.type ?? 'circle', at: m.at ?? 0, over: m.over ?? 0.5, until: m.until ?? slot + 1, strength: m.strength ?? 0.72, box: regionAt(take, m.on, when(m.at ?? 0)) }));
       const [tw, th] = take.size;
@@ -174,7 +191,7 @@ export async function cut(ws, format = 'wide', { force = false } = {}) {
         if (!media.has(js)) { media.add(js); write(join(dir, js), `Launch.takes[${JSON.stringify(take.id)}]=${jsonForScript({ cols: take.screen.cols, rows: take.screen.rows, cell: CELL, frames: take.screen.frames })};\n`); }
       } else if (take.kind === 'still') inner = `<img class="lfoot" src="${bring(take, take.file)}" alt="">`;
       else {
-        const src = bring(take, take.file), length = round(Math.min(slot - delay, (to - from) / speed));
+        const src = bring(take, take.file), length = round(Math.min(last - delay, (to - from) / speed));
         inner = `<img class="lfoot ls" src="${still(take, from)}" alt="">`
           + (length > 0.02 ? `<video class="lfoot clip" id="${s.id}-v${i}" src="${src}" muted playsinline data-start="${delay}" data-duration="${length}" data-media-start="${round(from)}"${speed !== 1 ? ` data-playback-rate="${speed}"` : ''} data-track-index="${i}"></video>` : '')
           + `<img class="lfoot ls" src="${still(take, to)}" alt="" style="opacity:0">`;
@@ -184,10 +201,17 @@ export async function cut(ws, format = 'wide', { force = false } = {}) {
         if (src.missing) pending.push({ scene: s.id, take: shot.insert.take });
         else {
           needed.add(src.id);
-          const b = regionAt(take, shot.insert.into, when(0)), iFrom = moment(src, shot.insert.from, 0), iDelay = shot.insert.delay ?? 0;
-          const len = round(Math.min(slot - iDelay, src.duration - iFrom)), pos = `left:${b[0]}px;top:${b[1]}px;width:${b[2]}px;height:${b[3]}px;object-fit:cover`;
-          inner += `<img class="lfoot" src="${still(src, iFrom)}" alt="" style="${pos}"><video class="lfoot clip" id="${s.id}-i${i}" src="${bring(src, src.file)}" muted playsinline data-start="${iDelay}" data-duration="${len}" data-media-start="${round(iFrom)}" data-track-index="${i + 5}" style="${pos}"></video>`;
-          if (iDelay + len < slot - 0.05) inner = inner.replace(/(<video class="lfoot clip" id="[^"]*-i\d+")/, `<img class="lfoot" src="${still(src, src.duration)}" alt="" style="${pos}">$1`);
+          const b = regionAt(take, shot.insert.into, when(0)), pos = `left:${b[0]}px;top:${b[1]}px;width:${b[2]}px;height:${b[3]}px;object-fit:cover`;
+          const file = bring(src, src.file), img = (t) => `<img class="lfoot" src="${still(src, t)}" alt="" style="${pos}">`;
+          let at = shot.insert.delay ?? 0, inFrom = moment(src, shot.insert.from, 0), k = 0, clips = '';
+          inner += img(shot.insert.loop ? inFrom : src.duration); // under the clips: the frame to rest on
+          if (at > 0) clips += img(inFrom);
+          do {
+            const len = round(Math.min(slot - at, src.duration - inFrom));
+            if (len > 0.02) clips += `<video class="lfoot clip" id="${s.id}-i${i}-${k}" src="${file}" muted playsinline data-start="${round(at)}" data-duration="${len}" data-media-start="${round(inFrom)}" data-track-index="${i * 2 + 5 + (k % 2)}" style="${pos}"></video>`;
+            at += len; inFrom = 0; k++;
+          } while (shot.insert.loop && at < slot - 0.02 && k < 20);
+          inner += clips;
           notes.push(`${s.id}: "${src.id}" is placed into the player on "${take.id}"`);
         }
       }
@@ -197,7 +221,7 @@ export async function cut(ws, format = 'wide', { force = false } = {}) {
       const track = shot.pointer === false ? [] : take.pointer;
       const pointer = track.length ? '<div class="lq"></div><svg class="lp" width="24" height="24" viewBox="0 0 24 24"><path d="M1 1l6.6 19 3.5-7.8L19 8.7z" fill="#fff" stroke="#111" stroke-width="1.5" stroke-linejoin="round"/></svg>' : '';
       html.push(`<div class="lplate" data-plate="${i}" style="${css}background:${take.kind === 'terminal' ? term.bg : shot.ground ?? s.ground ?? look.ground};${shot.style ?? ''}"><div class="lw${take.kind === 'terminal' ? ' lterm' : ''}" data-layout-ignore data-layout-allow-overflow style="width:${tw}px;height:${th}px">${inner}${marks}${pointer}</div></div>`);
-      plates.push({ kind: take.kind, take: take.id, box, from, to, delay, speed, camera, keep, markSpecs: markSpecs.map(({ box: _, ...m }) => m), track, cursor: shot.cursorSize ?? (shape === 'wide' ? 58 : 52), ...(take.kind === 'terminal' ? { term } : {}) });
+      plates.push({ kind: take.kind, take: take.id, box, show, gone, from, to, delay, speed, camera, keep, markSpecs: markSpecs.map(({ box: _, ...m }) => m), track, cursor: shot.cursorSize ?? (shape === 'wide' ? 58 : 52), ...(take.kind === 'terminal' ? { term } : {}) });
     }
 
     const texts = (s.text ? [].concat(s.text) : []).map((x, i) => {
@@ -222,7 +246,7 @@ export async function cut(ws, format = 'wide', { force = false } = {}) {
 <style>
 ${faces}
 #root{position:absolute;inset:0;overflow:hidden}
-.lscene{position:absolute;inset:0;overflow:hidden;background:${s.ground ?? look.ground};color:${s.ink ?? look.ink};font-family:"${look.display}",sans-serif;font-weight:${look.weight};font-kerning:normal}
+.lscene{position:absolute;inset:0;overflow:hidden;font-family:"${look.display}",sans-serif;font-weight:${look.weight};font-kerning:normal}
 .lplate{position:absolute;overflow:hidden}.lw{position:absolute;left:0;top:0;transform-origin:0 0}
 .lterm{font:${term.weight} ${CELL.font}px/${CELL.h}px "Commit Mono",monospace;color:${term.fg};font-variant-ligatures:none}
 .lfoot{position:absolute;left:0;top:0;width:100%;height:100%}.lm{position:absolute;left:0;top:0;overflow:visible}
@@ -235,7 +259,7 @@ ${look.css ?? ''}
 ${s.css ?? ''}
 </style>
 <div id="root" data-composition-id="${s.id}" data-width="${W}" data-height="${H}" data-no-timeline>
-<div class="lscene" data-launch-scene="${s.id}">
+<div class="lscene ${shape}" data-launch-scene="${s.id}" style="background:${s.ground ?? look.ground};color:${s.ink ?? look.ink}">
 ${html.join('\n')}
 ${customCode}
 </div>

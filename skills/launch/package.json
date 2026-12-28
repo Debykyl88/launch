@@ -10,6 +10,6 @@
   "dependencies": {
     "@xterm/headless": "6.0.0",
     "hyperframes": "0.10.79",
-    "puppeteer-core": "25.10.0"
+    "puppeteer-core": "25.19.0"
   }
 }

@@ -1,0 +1,50 @@
+{
+  "format": "wide",
+  "size": [
+    1920,
+    1080
+  ],
+  "fps": 30,
+  "duration": 20.4,
+  "takes": "9d4191c4a0ec",
+  "uses": [
+    "names",
+    "run",
+    "after"
+  ],
+  "pending": [],
+  "notes": [],
+  "kept": [],
+  "scenes": [
+    {
+      "id": "names",
+      "duration": 3
+    },
+    {
+      "id": "run",
+      "duration": 6.6
+    },
+    {
+      "id": "cost",
+      "duration": 2.8
+    },
+    {
+      "id": "contents",
+      "duration": 4.6
+    },
+    {
+      "id": "end",
+      "duration": 3.4
+    }
+  ],
+  "files": {
+    "compositions/names.html": "d917fec9385386c6f46373b5aae2716baed2a8687f2f8f9a859b678499fd8ca1",
+    "compositions/run.html": "19ae502907cd71de57f97428c557846d9e1f35899d5997328f00cf2272ae0a75",
+    "compositions/cost.html": "df235c78b7c5bb3a9f0bb87edb4689887481b4a2fcce501d62f9110582f4dacf",
+    "compositions/contents.html": "4463ffdf4954499ec4592fb239ae498907fcf40b51a2e8b5b94c9d732b4aabac",
+    "compositions/end.html": "9d930c841865939dd3ce1b9bf147901fc44c232c2f43f04baa3e83b23146bb8c",
+    "index.html": "6025f30c78009c35a0be7085e638459ec0ca909b9432a45e10148040adc6488b",
+    "hyperframes.json": "e246f6b9fce32c6fcb0cff56198e5fe5105b1c2c4e138254732b6eb21ef37c7e",
+    "package.json": "040b4a7418d85699ad1ae21a2bd9a2a44125d9b2a44339b4749f1ffbca1abb52"
+  }
+}

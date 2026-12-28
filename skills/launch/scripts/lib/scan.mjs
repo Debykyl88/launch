@@ -1,5 +1,5 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
-import { basename, join, resolve } from 'node:path';
+import { basename, join, relative, resolve } from 'node:path';
 import { run, walk, sha, Stop } from './util.mjs';
 import { findSecrets } from './secrets.mjs';
 
@@ -23,22 +23,23 @@ export function risksIn(name, text) {
   return out;
 }
 
-export function revision(repo) {
+export function revision(repo, ws = join(repo, 'launch')) {
   const git = (...a) => { const r = run('git', ['-C', repo, ...a]); return r.status === 0 ? r.stdout.trim() : null; };
   const top = git('rev-parse', '--show-toplevel');
   if (!top) return { commit: null, dirty: null };
   // A repo with no commit yet, or an ignored/untracked folder inside another repo, has no revision of its own.
   const commit = git('log', '-1', '--format=%H', '--', '.');
-  return { commit: commit || null, dirty: Boolean(git('status', '--porcelain', '--', '.', ':(exclude)launch')) };
+  return { commit: commit || null, dirty: Boolean(git('status', '--porcelain', '--', '.', `:(exclude)${relative(repo, ws) || 'launch'}`)) };
 }
 
-/** Files a demo may use: what git tracks or would track, never env files or our own workspace. */
-export function repoFiles(repo) {
+/** Files a demo may use: what git tracks or would track, never env files or what we made ourselves. */
+export function repoFiles(repo, ws = join(repo, 'launch')) {
+  const own = relative(repo, ws).split('\\').join('/') + '/', made = ['takes/', 'out/', 'cut/', 'report.', 'BLOCKED.md'].map((m) => own + m);
   const r = run('git', ['-C', repo, 'ls-files', '-co', '--exclude-standard', '-z']);
   const all = r.status === 0 ? r.stdout.split('\0').filter((f) => f && existsSync(join(repo, f))) : walk(repo);
-  return [...new Set(all)].filter((f) => !f.startsWith('launch/') && !/(?:^|\/)\.env(?!\.(?:example|sample|template)$)(?:\..*)?$/.test(f) && statSync(join(repo, f)).isFile()).sort();
+  return [...new Set(all)].filter((f) => !made.some((m) => f.startsWith(m)) && !/(?:^|\/)\.env(?!\.(?:example|sample|template)$)(?:\..*)?$/.test(f) && statSync(join(repo, f)).isFile()).sort();
 }
-export const contentHash = (repo) => sha(repoFiles(repo).map((f) => `${f}\0${sha(readFileSync(join(repo, f)))}`).join('\n'));
+export const contentHash = (repo, ws) => sha(repoFiles(repo, ws).filter((f) => ws === undefined || !(relative(repo, ws) && f.startsWith(relative(repo, ws) + '/'))).map((f) => `${f}\0${sha(readFileSync(join(repo, f)))}`).join('\n'));
 
 export function scan(path) {
   const repo = resolve(path);

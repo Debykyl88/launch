@@ -1,0 +1,50 @@
+{
+  "format": "wide",
+  "size": [
+    1920,
+    1080
+  ],
+  "fps": 30,
+  "duration": 25,
+  "takes": "1abb84eedf92",
+  "uses": [
+    "csv",
+    "run",
+    "chart"
+  ],
+  "pending": [],
+  "notes": [],
+  "kept": [],
+  "scenes": [
+    {
+      "id": "search",
+      "duration": 5.5
+    },
+    {
+      "id": "command",
+      "duration": 4.6
+    },
+    {
+      "id": "chart",
+      "duration": 7.4
+    },
+    {
+      "id": "same-row",
+      "duration": 4
+    },
+    {
+      "id": "close",
+      "duration": 3.5
+    }
+  ],
+  "files": {
+    "compositions/search.html": "52f1e1ca76edf634bf2cedc30a283e312c0813f2236f27e381d908c007c8e5a7",
+    "compositions/command.html": "0b801960af0b87bc534a54bdf2238a2e0b3a438f047c1892c46206cf15c180c0",
+    "compositions/chart.html": "9e5f717a7f55e855bf548ab1f0b9e247c67e4118d63418e56af188a83729fa65",
+    "compositions/same-row.html": "e35e4751e2612bcd3e5fdd614edb00003e115b313c2e0f950e97827726115df0",
+    "compositions/close.html": "a49f33f5d9584da49b55838e4958438792e55f586a5694e4514a5c0ede97af4a",
+    "index.html": "03e35cf1b2b6bee7718e57955acd6f087dbb0c5f046370d117a107876520d46c",
+    "hyperframes.json": "e246f6b9fce32c6fcb0cff56198e5fe5105b1c2c4e138254732b6eb21ef37c7e",
+    "package.json": "040b4a7418d85699ad1ae21a2bd9a2a44125d9b2a44339b4749f1ffbca1abb52"
+  }
+}

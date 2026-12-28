@@ -35,7 +35,7 @@ export function planShoot(ws) {
   const demo = readDemo(ws);
   const repo = resolve(ws, demo.repo ?? '..');
   const commands = commandsOf(demo);
-  const files = repoFiles(repo);
+  const files = repoFiles(repo, ws);
   const said = commands.map((c) => c.run).join('\n');
   const manifests = ['package.json', 'pyproject.toml', 'setup.py', 'Makefile', 'Cargo.toml', 'build.rs'].filter((f) => files.includes(f));
   let scripts = '';
@@ -45,7 +45,7 @@ export function planShoot(ws) {
   const risks = read.flatMap((f) => risksIn(f, readFileSync(join(repo, f), 'utf8')));
   risks.unshift(...risksIn('demo.json', said));
   const digest = sha(JSON.stringify([demo.setup, demo.takes, demo.include, read.map((f) => [f, sha(readFileSync(join(repo, f)))])])).slice(0, 12);
-  return { demo, repo, commands, read, risks, digest, isolated: canNoNet() };
+  return { ws, demo, repo, commands, read, risks, digest, isolated: canNoNet() };
 }
 
 export function printPlan(p) {
@@ -62,14 +62,16 @@ export function printPlan(p) {
 function sandbox(p) {
   const root = mkdtempSync(join(tmpdir(), 'launch-set-'));
   const work = join(root, 'repo'), home = join(root, 'home');
-  mkdirSync(home); mkdirSync(work);
-  for (const f of repoFiles(p.repo)) { mkdirSync(dirname(join(work, f)), { recursive: true }); copyFileSync(join(p.repo, f), join(work, f)); }
+  const bin = join(root, 'bin'); // on PATH: "setup" may put programs here
+  mkdirSync(home); mkdirSync(work); mkdirSync(bin);
+  for (const f of repoFiles(p.repo, p.ws)) { mkdirSync(dirname(join(work, f)), { recursive: true }); copyFileSync(join(p.repo, f), join(work, f)); }
   for (const extra of p.demo.include ?? []) {
     const from = resolve(p.repo, extra);
     if (!from.startsWith(p.repo + '/') || !existsSync(from)) throw new Stop(`include: ${extra} is not in the repository`);
     cpSync(from, join(work, extra), { recursive: true, verbatimSymlinks: true });
   }
-  const env = { PATH: process.env.PATH, HOME: home, TMPDIR: root, LANG: 'C.UTF-8', LC_ALL: 'C.UTF-8', TERM: 'xterm-256color', COLORTERM: 'truecolor', TZ: 'UTC', USER: 'demo', LOGNAME: 'demo', npm_config_update_notifier: 'false', npm_config_fund: 'false', BASH_SILENCE_DEPRECATION_WARNING: '1', ...p.demo.env };
+  const env = { PATH: `${bin}:${process.env.PATH}`, LAUNCH_BIN: bin, HOME: home, TMPDIR: root, LANG: 'C.UTF-8', LC_ALL: 'C.UTF-8', TERM: 'xterm-256color', COLORTERM: 'truecolor', TZ: 'UTC', USER: 'demo', LOGNAME: 'demo', npm_config_update_notifier: 'false', npm_config_fund: 'false', BASH_SILENCE_DEPRECATION_WARNING: '1', ...p.demo.env };
+  if (process.env.LAUNCH_CHROME) env.LAUNCH_CHROME = process.env.LAUNCH_CHROME;
   for (const k of ['SSL_CERT_FILE', 'NODE_EXTRA_CA_CERTS', 'HTTPS_PROXY', 'HTTP_PROXY', 'NO_PROXY']) if (process.env[k] && (p.demo.setup ?? []).some((s) => s.network)) env[k] ??= process.env[k];
   return { root, work, home, env, close: () => rmSync(root, { recursive: true, force: true }) };
 }
@@ -166,7 +168,7 @@ export async function shoot(ws, { approve, yes, retake = [], say = () => {} } = 
       const r = run(cut ? NO_NET[0] : 'bash', [...(cut ? [...NO_NET.slice(1), 'bash'] : []), '--noprofile', '--norc', '-c', cmd], { cwd: sb.work, env: sb.env, timeout: (s.timeout ?? 300) * 1000 });
       if (r.status !== 0) throw new NotRunning(`setup: \`${cmd}\` ended with exit code ${r.status}`, r.stdout + r.stderr);
     }
-    const rev = revision(p.repo), content = contentHash(p.repo);
+    const rev = revision(p.repo, ws), content = contentHash(p.repo, ws);
     for (const [id, t] of all.slice(0, last + 1)) {
       const wanted = want.includes(id);
       say(wanted ? `filming  ${id}` : `running  ${id} (its take is kept; later takes need what it makes)`);

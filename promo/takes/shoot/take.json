@@ -1,0 +1,36 @@
+{
+  "kind": "terminal",
+  "source": "captured",
+  "filmed": "2026-12-27T23:58:47.443Z",
+  "revision": {
+    "commit": "b9a137740c36eccb829972e77d14596cc9d46a56",
+    "dirty": true,
+    "content": "3b43b5c0dfbc24a7dae2e8eaa74c4e6408d56376d8aec78f563f46666f3d4380"
+  },
+  "duration": 24.8633,
+  "exitCodes": [
+    0
+  ],
+  "network": "allowed",
+  "commands": [
+    "launch shoot --yes"
+  ],
+  "steps": [
+    {
+      "wait": 0.3
+    },
+    {
+      "run": "launch shoot --yes"
+    },
+    {
+      "wait": 1.5
+    }
+  ],
+  "approved": "by --yes",
+  "tools": {
+    "launch": "0.1.0",
+    "hyperframes": "0.10.79",
+    "node": "v22.24.0"
+  },
+  "secrets": []
+}
