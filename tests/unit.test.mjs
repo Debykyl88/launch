@@ -154,6 +154,7 @@ test('SKILL.md is valid and its links resolve', () => {
   const text = readFileSync(join(ROOT, 'skills/launch/SKILL.md'), 'utf8');
   const head = /^---\n([\s\S]*?)\n---/.exec(text)[1];
   assert.match(head, /^name: launch$/m);
+  for (const l of head.split('\n')) { const v = l.replace(/^[\w-]+: /, ''); assert.ok(/^"/.test(v) || !/: | #/.test(v), `not valid YAML without quotes: ${l.slice(0, 60)}`); }
   const description = /^description: (.+)$/m.exec(head)[1];
   assert.ok(description.length <= 1024, `${description.length} characters`);
   for (const [, link] of text.matchAll(/\]\((?!https?:)([^)#]+)\)/g)) readFileSync(join(ROOT, 'skills/launch', link));
