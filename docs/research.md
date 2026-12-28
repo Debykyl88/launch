@@ -33,4 +33,4 @@ Other choices that follow from tying words to proof:
 2. The camera is aimed at content. The same aim works on the next version of the output, in a vertical frame, and on two versions side by side.
 3. A project that cannot run produces a list of what is missing, not a convincing imitation.
 
-If you want voice, music or a film about an idea more than a working thing, use one of the projects above.
+If you want voice or a film about an idea more than a working thing, use one of the projects above.

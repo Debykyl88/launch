@@ -6,6 +6,8 @@
   "promise": "One command finds the row in your CSV that does not fit.",
   "fps": 30,
   "length": { "wide": [20, 30] },
+  "music": "bright",
+  "cover": { "scene": "chart", "at": 6 },
   "look": { "ground": "#10263b", "ink": "#e6eef2", "accent": "#ffb52e", "display": "Barlow Semi Condensed", "weight": 600,
             "fonts": [{ "family": "Barlow Semi Condensed", "file": "../font/barlow-600.woff2", "weight": 600 }] },
   "scenes": [
@@ -21,9 +23,26 @@
 
 Any object can hold a `"vertical": { … }` or `"loop": { … }` note. It is merged over that object for that format.
 
+## Music and cover
+
+`music`:
+
+- `"bright"`, `"drive"` or `"calm"`: composed by Launch for this film, note by note, with no samples, so there is nothing to license. The same film gives the same music. `{ "mood": "bright", "seed": "2" }` gives another tune.
+- `{ "file": "assets/song.mp3", "licence": "CC0, by …", "from": 12 }`: a file of the user's, starting at second 12, repeated if it is short. `licence` is required. Its beats are not fitted to the cuts.
+- `"none"`, or no `music`: a silent film.
+
+The music follows the picture by itself: cuts, keys typed, lines printed, camera moves (up to 2 s), marks, and text that comes in later than 0.6 s. Two keys on a scene say the rest:
+
+- `feel`: `open` (light), `build`, `full` (with the melody), `tense` (dark, no beat, until the scene's last mark lets go) or `end` (a last chord). Without it the film builds to its longest scene and ends on the last.
+- `hits`: `[2.5]`, seconds into the scene where something happens inside a recording.
+
+It is added by `render`, at -14 LUFS, to the wide and vertical films. The loop is always silent, and so is `cut/` in HyperFrames Studio.
+
+`cover`: the scene, and the second inside it, saved as `out/launch-cover.png` and `out/launch-vertical-cover.png`. Without it, a moment near the end of the longest scene.
+
 ## Scene
 
-`id`, `duration` (seconds), `shot` or `shots`, `text` (one or a list), `enter`, `ground`, `ink`, `css`, `custom`.
+`id`, `duration` (seconds), `shot` or `shots`, `text` (one or a list), `feel`, `hits`, `enter`, `ground`, `ink`, `css`, `custom`.
 
 `enter`: `"cut"` (default), or `push`, `wipe`, `iris`, `fade`, as a word or `{ "type": "wipe", "from": "left", "over": 0.6 }`. `iris` takes `"at": [0.5, 0.5]`. The scene before it stays on screen underneath.
 
@@ -71,7 +90,7 @@ Match the part of the output that makes the sentence true, not a word that happe
 
 ## Look
 
-`ground`, `ink`, `accent`, `display`, `weight`, `tracking`, `leading`, `margin`, `motion`, `mark`, `markWidth`, `spot`, `fonts`, `css`, and `terminal`: `{ "bg", "fg", "cursor", "weight", "ansi": [16 colours] }`.
+`ground`, `ink`, `accent`, `display`, `weight`, `tracking`, `leading`, `margin`, `motion`, `mark`, `markWidth`, `spot`, `fonts`, `css`, `safe` (`[0.12, 0.2]`: parts of the height at the top and bottom that text placed there stays out of; `launch new` sets it for vertical), and `terminal`: `{ "bg", "fg", "cursor", "weight", "ansi": [16 colours] }`.
 
 Archivo (variable, 62 to 125% wide) and Commit Mono are bundled. Bring other faces as `.woff2` files you may redistribute.
 

@@ -37,6 +37,121 @@
       "duration": 3.5
     }
   ],
+  "cues": [
+    {
+      "t": 5.651,
+      "type": "key"
+    },
+    {
+      "t": 5.697,
+      "type": "key"
+    },
+    {
+      "t": 5.735,
+      "type": "key"
+    },
+    {
+      "t": 5.798,
+      "type": "key"
+    },
+    {
+      "t": 5.923,
+      "type": "key"
+    },
+    {
+      "t": 5.972,
+      "type": "key"
+    },
+    {
+      "t": 6.005,
+      "type": "key"
+    },
+    {
+      "t": 6.06,
+      "type": "key"
+    },
+    {
+      "t": 6.093,
+      "type": "key"
+    },
+    {
+      "t": 6.145,
+      "type": "key"
+    },
+    {
+      "t": 6.179,
+      "type": "key"
+    },
+    {
+      "t": 6.213,
+      "type": "key"
+    },
+    {
+      "t": 6.265,
+      "type": "key"
+    },
+    {
+      "t": 6.395,
+      "type": "key"
+    },
+    {
+      "t": 6.436,
+      "type": "key"
+    },
+    {
+      "t": 6.498,
+      "type": "key"
+    },
+    {
+      "t": 6.575,
+      "type": "key"
+    },
+    {
+      "t": 6.634,
+      "type": "key"
+    },
+    {
+      "t": 6.684,
+      "type": "key"
+    },
+    {
+      "t": 6.763,
+      "type": "key"
+    },
+    {
+      "t": 6.795,
+      "type": "key"
+    },
+    {
+      "t": 6.868,
+      "type": "key"
+    },
+    {
+      "t": 7.221,
+      "type": "line"
+    },
+    {
+      "t": 7.222,
+      "type": "line"
+    },
+    {
+      "t": 7.222,
+      "type": "line"
+    },
+    {
+      "t": 7.224,
+      "type": "key"
+    },
+    {
+      "t": 13.2,
+      "type": "move",
+      "over": 1.4
+    },
+    {
+      "t": 17.6,
+      "type": "mark"
+    }
+  ],
   "files": {
     "compositions/search.html": "52f1e1ca76edf634bf2cedc30a283e312c0813f2236f27e381d908c007c8e5a7",
     "compositions/command.html": "0b801960af0b87bc534a54bdf2238a2e0b3a438f047c1892c46206cf15c180c0",

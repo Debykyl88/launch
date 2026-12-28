@@ -13,11 +13,11 @@ export async function report(ws, verdict) {
   const film = readJson(join(ws, 'film.json')), rows = await claims(ws), book = ledger(ws);
   const takes = [];
   for (const id of Object.keys(book)) takes.push(await loadTake(ws, id));
-  const outputs = ['launch.mp4', 'launch-vertical.mp4', 'launch-loop.mp4', 'launch-loop.webp', 'animatic.mp4'].map((f) => join(ws, 'out', f)).filter(existsSync)
+  const outputs = ['launch.mp4', 'launch-vertical.mp4', 'launch-loop.mp4', 'launch-loop.webp', 'launch-cover.png', 'launch-vertical-cover.png', 'animatic.mp4'].map((f) => join(ws, 'out', f)).filter(existsSync)
     .map((p) => ({ file: basename(p), sha256: shaFile(p), ...(p.endsWith('.mp4') ? { duration: round(probe(p).duration, 2), size: `${probe(p).width} x ${probe(p).height}` } : {}) }));
   const data = {
     title: film.title, promise: film.promise, made: new Date().toISOString(), tools: { launch: VERSION, hyperframes: hyperframesVersion() }, takesFingerprint: takesPrint(ws), verdict: verdict?.verdict ?? null,
-    claims: rows, outputs,
+    claims: rows, outputs, music: !film.music || film.music === 'none' ? null : typeof film.music === 'string' ? { mood: film.music } : film.music,
     takes: takes.map((t) => ({ id: t.id, kind: t.kind, source: t.meta.source, filmed: t.meta.filmed, revision: t.meta.revision ?? null, commands: t.meta.commands ?? [], opened: t.meta.opened, exitCodes: t.meta.exitCodes, network: t.meta.network, duration: t.duration, by: t.meta.by, licence: t.meta.licence, note: t.meta.note, files: book[t.id].files })),
   };
   writeJson(join(ws, 'report.json'), data);
@@ -84,6 +84,7 @@ ${t.network ? `<dt>Network</dt><dd>${esc(t.network)}</dd>` : ''}${t.licence ? `<
 <dt>Sealed as</dt><dd>${Object.entries(t.files).filter(([f]) => f !== 'take.json').map(([f, h]) => `<code>${esc(f)} ${h.slice(0, 16)}</code>`).join('<br>')}</dd></dl></div></section>`).join('\n')}
 <h2>What came out</h2>
 <table><tbody>${d.outputs.map((o) => `<tr><td><code>${esc(o.file)}</code></td><td>${o.duration ? `${o.duration} s, ${o.size}` : ''}</td><td><code>${o.sha256.slice(0, 16)}</code></td></tr>`).join('')}</tbody></table>
+${d.music ? `<p>Music: ${d.music.file ? `<code>${esc(d.music.file)}</code>, supplied. Rights: ${esc(d.music.licence ?? 'not stated')}` : `“${esc(d.music.mood)}”, composed by Launch for this film. No samples and no recordings`}.</p>` : ''}
 <h2>Make it again</h2>
 <pre>launch verify                 # run the demo again, compare
 launch render --format all    # same takes, new files

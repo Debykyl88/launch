@@ -40,6 +40,19 @@ export function scenesOf(film, format) {
   return scenes;
 }
 
+/** Moments of a terminal take the music can follow: a key pressed, a line printed. Times are the take's. */
+export function beatsOfScreen(screen) {
+  const rows = {}, out = [], len = (r) => (r ?? []).reduce((n, x) => Math.max(n, x[0] + x[1].trimEnd().length), 0);
+  for (const f of screen.frames) {
+    const changed = Object.entries(f.rows), one = changed.length === 1 && len(changed[0][1]) - len(rows[changed[0][0]]);
+    const fresh = changed.filter(([y, r]) => len(r) > 2 && !len(rows[y])).length;
+    if (fresh) for (let i = 0; i < Math.min(fresh, 6); i++) out.push({ t: f.t, type: 'line' });
+    else if (one > 0 && one < 3) out.push({ t: f.t, type: 'key' });
+    for (const [y, r] of changed) rows[y] = r;
+  }
+  return out;
+}
+
 const moment = (take, v, fallback) => {
   if (v === undefined) return fallback;
   if (typeof v === 'number') return Math.min(v, take.duration || v);
@@ -81,8 +94,8 @@ function markPath(type, [x, y, w, h], seed) {
   throw new Stop(`mark type "${type}" is unknown`, 'Use circle, box, underline or spot.');
 }
 
-const textPlace = (place, margin) => {
-  const v = /top/.test(place) ? `top:${margin}px` : /bottom/.test(place) ? `bottom:${margin}px` : 'top:50%;--ty:-50%';
+const textPlace = (place, margin, [top, bottom] = [0, 0]) => { // top and bottom: strips an app covers with its own buttons
+  const v = /top/.test(place) ? `top:${Math.max(margin, top)}px` : /bottom/.test(place) ? `bottom:${Math.max(margin, bottom)}px` : 'top:50%;--ty:-50%';
   const h = /left/.test(place) ? `left:${margin}px;text-align:left` : /right/.test(place) ? `right:${margin}px;text-align:right` : 'left:50%;--tx:-50%;text-align:center';
   return `${v};${h}`;
 };
@@ -139,7 +152,7 @@ export async function cut(ws, format = 'wide', { force = false } = {}) {
   const bring = (take, file) => { const name = `assets/${take.id}${file.slice(file.lastIndexOf('.'))}`; if (!media.has(name)) { media.add(name); copyFileSync(join(take.dir, file), join(dir, name)); } return name; };
 
   let clock = 0;
-  const hosts = [], emitted = {};
+  const hosts = [], emitted = {}, cues = [];
   for (const [n, s] of scenes.entries()) {
     const next = scenes[n + 1];
     const enterOf = (x) => (!x?.enter || x.enter === 'cut' ? null : { type: x.enter, over: 0.5, from: 'right', ...(typeof x.enter === 'object' ? x.enter : {}) });
@@ -167,6 +180,9 @@ export async function cut(ws, format = 'wide', { force = false } = {}) {
       const when = (t) => Math.min(to, Math.max(from, from + (t - delay) * speed));
       const camera = (shot.camera ?? [{ on: 'screen' }]).map((k) => ({ at: k.at ?? 0, over: k.over ?? 0.9, ease: k.ease ?? 'inOut', ...solveView(take, box, k, regionAt(take, k.on ?? 'screen', k.seenAt !== undefined ? moment(take, k.seenAt) : when((k.at ?? 0) + (k.over ?? 0.9)))) }));
       camera[0].at = 0;
+      for (const k of (shot.camera ?? []).slice(1)) if ((k.over ?? 0.9) <= 2) cues.push({ t: round(clock + (k.at ?? 0)), type: 'move', over: k.over ?? 0.9 });
+      for (const m of shot.marks ?? []) cues.push({ t: round(clock + (m.at ?? 0)), type: 'mark' });
+      if (take.screen) for (const c of beatsOfScreen(take.screen)) { const t = delay + (c.t - from) / speed; if (c.t >= from && c.t <= to && t >= show && t < Math.min(gone, s.duration)) cues.push({ t: round(clock + t), type: c.type }); }
       const last = Math.min(slot, gone);
       const density = take.kind === 'terminal' ? Infinity : take.kind === 'page' ? (readJson(join(take.dir, 'page.json')).scale ?? 1) : 1;
       const deepest = Math.max(...camera.map((k) => k.s));
@@ -230,9 +246,11 @@ export async function cut(ws, format = 'wide', { force = false } = {}) {
       const size = typeof o.size === 'number' ? o.size : SIZES[shape][o.size ?? 'l'];
       if (!size) throw new Stop(`scene "${s.id}": text size "${o.size}" is unknown`, 'Use xl, l, m, s or a number of pixels.');
       const lines = String(o.text).split('\n').map((l) => `<span class="ll"><span class="li">${esc(l)}</span></span>`).join('');
-      html.push(`<div class="lt" id="${id}" data-text="${id}" style="font-size:${size}px;${textPlace(o.place ?? 'bottom-left', Math.round((o.margin ?? look.margin) * Math.min(W, H) * (shape === 'wide' ? 1.6 : 1.2)))};width:${Math.round((o.width ?? 0.88) * W)}px;color:${o.color ?? s.ink ?? look.ink};${o.style ?? ''}">${lines}</div>`);
+      html.push(`<div class="lt" id="${id}" data-text="${id}" style="font-size:${size}px;${textPlace(o.place ?? 'bottom-left', Math.round((o.margin ?? look.margin) * Math.min(W, H) * (shape === 'wide' ? 1.6 : 1.2)), look.safe?.map((v) => Math.round(v * H)))};width:${Math.round((o.width ?? 0.88) * W)}px;color:${o.color ?? s.ink ?? look.ink};${o.style ?? ''}">${lines}</div>`);
+      if (o.at > 0.6) cues.push({ t: round(clock + o.at), type: 'text' });
       return { id, at: o.at ?? 0.15, until: o.until ?? slot + 1, over: o.over ?? 0.55, motion: o.motion ?? look.motion };
     });
+    for (const t of [].concat(s.hits ?? [])) cues.push({ t: round(clock + t), type: 'hit' });
     let customCode = '';
     if (s.custom) {
       const p = resolve(ws, s.custom);
@@ -302,7 +320,7 @@ ${hosts.join('\n')}
     files[f] = sha(body);
   }
   for (const f of Object.keys(previous.files)) if (!(f in files) && !edited.includes(f)) rmSync(join(dir, f), { force: true });
-  const result = { format, size: [W, H], fps, duration: total, takes: takesPrint(ws), uses: [...needed], pending, notes, kept, scenes: scenes.map((s) => ({ id: s.id, duration: s.duration })), files };
+  const result = { format, size: [W, H], fps, duration: total, takes: takesPrint(ws), uses: [...needed], pending, notes, kept, scenes: scenes.map((s) => ({ id: s.id, duration: s.duration, feel: s.feel })), cues, files };
   writeJson(manifestPath, result);
   return { ...result, dir, film, specs: scenes };
 }

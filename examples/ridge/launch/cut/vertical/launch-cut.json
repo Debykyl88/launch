@@ -37,12 +37,127 @@
       "duration": 3.5
     }
   ],
+  "cues": [
+    {
+      "t": 5.651,
+      "type": "key"
+    },
+    {
+      "t": 5.697,
+      "type": "key"
+    },
+    {
+      "t": 5.735,
+      "type": "key"
+    },
+    {
+      "t": 5.798,
+      "type": "key"
+    },
+    {
+      "t": 5.923,
+      "type": "key"
+    },
+    {
+      "t": 5.972,
+      "type": "key"
+    },
+    {
+      "t": 6.005,
+      "type": "key"
+    },
+    {
+      "t": 6.06,
+      "type": "key"
+    },
+    {
+      "t": 6.093,
+      "type": "key"
+    },
+    {
+      "t": 6.145,
+      "type": "key"
+    },
+    {
+      "t": 6.179,
+      "type": "key"
+    },
+    {
+      "t": 6.213,
+      "type": "key"
+    },
+    {
+      "t": 6.265,
+      "type": "key"
+    },
+    {
+      "t": 6.395,
+      "type": "key"
+    },
+    {
+      "t": 6.436,
+      "type": "key"
+    },
+    {
+      "t": 6.498,
+      "type": "key"
+    },
+    {
+      "t": 6.575,
+      "type": "key"
+    },
+    {
+      "t": 6.634,
+      "type": "key"
+    },
+    {
+      "t": 6.684,
+      "type": "key"
+    },
+    {
+      "t": 6.763,
+      "type": "key"
+    },
+    {
+      "t": 6.795,
+      "type": "key"
+    },
+    {
+      "t": 6.868,
+      "type": "key"
+    },
+    {
+      "t": 7.221,
+      "type": "line"
+    },
+    {
+      "t": 7.222,
+      "type": "line"
+    },
+    {
+      "t": 7.222,
+      "type": "line"
+    },
+    {
+      "t": 7.224,
+      "type": "key"
+    },
+    {
+      "t": 13.2,
+      "type": "move",
+      "over": 1.4
+    },
+    {
+      "t": 17.6,
+      "type": "mark"
+    }
+  ],
   "files": {
-    "compositions/search.html": "660f7544df8661dd718cf4f26f56dab7d06c8b11f272d4cc19b95b33f5cb5e6d",
+    "compositions/search.html": "03dd600bb02a7ce3183f70f5dd3a01d091e8bb3ac3570047203579562ab11df9",
     "compositions/command.html": "82e9bfb8c23eb9afdd2b7e9d3191557cf6ca36f348e3e1091f1b0d5f5d08d2d2",
     "compositions/chart.html": "6f47769bb0141f96379b40d78185a0268726e8a039f6534c68debe4707456326",
-    "compositions/same-row.html": "27af135f6209e7b8f373616a260ebd831b92327c5d7b4a13f108f82d3d590161",
-    "compositions/close.html": "1a019e307b42fa0e0b4d067fad2025a8e8e5633794d750ed7d3081230160ecef",
+    "compositions/same-row.html": "5766f4039f490f677294da4e998418d3a61f2c047a3a8cdc616ead054f92e0cb",
+    "compositions/close.html": "15fa2cc244bf1d3474ddb9bff2a289ea884d526af1b03bb6b0d76e7c6a743ab7",
     "index.html": "bf0f10e8d38c5c3202e4fcb50a466cec4704c0dd96f8705760972a1f611fd101",
     "hyperframes.json": "e246f6b9fce32c6fcb0cff56198e5fe5105b1c2c4e138254732b6eb21ef37c7e",
     "package.json": "a12fe49fd3750c9ca059e1f5b9061b232648dc6ea7629d8617ec0b675481dda6"

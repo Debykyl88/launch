@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+Ask, then hand over something ready to post.
+
+- The skill asks what kind of video you want (`launch`, `teaser`, `demo` or `feature`) and what music. `launch new` takes `--kind` and `--music`.
+- Music in the wide and vertical films: three moods composed by Launch, which follow the cuts, the typing, the camera and the marks, and a `feel` for each scene; or your own file with its licence. Films without `music` stay silent.
+- `render` saves a cover for each film, and the skill writes the text of the post.
+- `look.safe` keeps vertical text away from the strips that apps cover with their buttons.
+- `setup` says so when npm is not installed.
+- `blame` names files correctly when git is set to `diff.mnemonicPrefix`.
+
 ## 0.2.0
 
 Which commit made this line false?

@@ -12,25 +12,125 @@ Launch is a skill for Claude Code, Codex and other coding agents. It runs your p
 npx skills add leofdezzz/launch
 ```
 
-Then ask your agent:
+Then type `/launch` in Claude Code, or ask any agent:
 
-> Make a 25-second launch film for this repo. The audience is developers.
+> Make a launch video for this repo.
 
-You get a horizontal MP4, a vertical one, a silent loop for the README, and the editable [HyperFrames](https://github.com/heygen-com/hyperframes) project behind them.
+It asks what kind of video you want and what music, and does the rest. You get a horizontal MP4 and a vertical one, both with music, a cover for each and the text of the post, plus a silent loop for the README, and the editable [HyperFrames](https://github.com/heygen-com/hyperframes) project behind them. [How to use it, step by step](#how-to-use-it).
 
 **[Watch the 25-second film](examples/ridge/launch/out/launch.mp4)** ([vertical](examples/ridge/launch/out/launch-vertical.mp4)). Launch made it, and the loop above too, from [examples/ridge](examples/ridge).
 
+## Install
+
+You need Node 22.19 or newer with npm, FFmpeg, and Chrome or Chromium. Filming a terminal also needs bash and python3, so on Windows use WSL.
+
+| For | Run |
+| --- | --- |
+| Any agent | `npx skills add leofdezzz/launch` |
+| Claude Code, as a plugin | `claude plugin marketplace add leofdezzz/launch`, then `claude plugin install launch@launch` |
+| Codex, as a plugin | `codex plugin marketplace add leofdezzz/launch`, then `codex plugin add launch@launch` |
+| By hand | Copy `skills/launch` into `~/.claude/skills/` or your project's `.agents/skills/` |
+
+The first time, the agent downloads the pinned runtime from npm (`launch setup`) and checks what is missing on your machine (`launch doctor`). What we tested in each client, and what we did not: [docs/clients.md](docs/clients.md).
+
+## How to use it
+
+You talk to your agent. It runs the commands.
+
+### 1. Ask for a video
+
+Open your agent in the project you want to show:
+
+| Client | Type |
+| --- | --- |
+| Claude Code | `/launch` |
+| Claude Code, installed as a plugin | `/launch:launch` |
+| Codex and others | "Use the launch skill to make a video of this repo" |
+
+It works best when the project runs, has an example with made-up data, and you say who the video is for and which result matters most.
+
+### 2. Answer two questions
+
+**What kind of video?**
+
+| Kind | For | Length |
+| --- | --- | --- |
+| `launch` | people who have never seen the project | about 25 s |
+| `teaser` | a feed: one surprising result | about 13 s |
+| `demo` | how it is used, step by step | about 42 s |
+| `feature` | one new thing, for people who know the project | about 20 s |
+
+**What music?**
+
+| Music | Sounds |
+| --- | --- |
+| `bright` | upbeat and optimistic |
+| `drive` | fast and electronic |
+| `calm` | relaxed, no drums |
+| `none` | silent |
+| your own file | tell the agent where it is and why you may publish it |
+
+Launch composes the first three for your film: every cut is a downbeat, typing and printed lines play notes, and the mood follows each scene. It uses no samples or recordings, so there is nothing to license.
+
+To skip the questions, answer them in the request: `/launch . --kind teaser --music drive`, or "a 25-second launch video for developers, with calm music".
+
+### 3. Watch it, with sound
+
+The files are in `launch/out/`, inside your project:
+
+| File | Use it for |
+| --- | --- |
+| `launch.mp4` | X, LinkedIn, YouTube (1920 x 1080) |
+| `launch-vertical.mp4` | Reels, Shorts, TikTok (1080 x 1920) |
+| `launch-cover.png`, `launch-vertical-cover.png` | the cover of each |
+| `post.md` | the text to post with them |
+| `launch-loop.webp` | a silent loop for your README |
+
+Launch never posts anything. That part is yours.
+
+### 4. Ask for changes
+
+> Shorten the intro and make the result bigger.
+
+> Change the title to "Find the odd one out".
+
+> Try faster music.
+
+Nothing is filmed again for this: the recordings are kept and only the edit changes.
+
+### 5. Keep it true
+
+When the project has changed, ask:
+
+> Is our launch video still true?
+
+> Which commit broke what our demo shows? Make me a before and after for the pull request.
+
+The first runs the demo again and checks every sentence (`launch verify`). The second finds the commit (`launch blame`), as below.
+
+### What it adds to your project
+
+A `launch/` folder. Commit it, so the video can be checked and edited later. You can edit these three files by hand:
+
+| File | What it holds |
+| --- | --- |
+| `pitch.json` | two openings, scored for clarity, picture and proof, and why one won |
+| `demo.json` | what to run and film: commands, clicks, made-up data |
+| `film.json` | scenes, words, camera, look, music, and the proof behind each line |
+
+`takes/` keeps the sealed recordings with revision, commands, exit codes, times and hashes. `cut/` is the HyperFrames project, `out/` the videos, and `report.html` shows every claim beside its evidence. All the options: [film.json](skills/launch/references/film.md), [demo.json](skills/launch/references/capture.md).
+
 ## Which commit made this line false?
 
-![The sentence "One of these stops is busiest at 2 a.m." is crossed out. The same command runs before and after commit d5cfe0d: the answer changes from Night Market to Saltings, in the terminal and in the chart. Then the commit: "Compare peaks instead of every hour, it is faster", with its changed lines.](examples/blame/before-after.webp)
+![The sentence "One of these stops is busiest at 2 a.m." is crossed out. The same command runs before and after commit 6283427: the answer changes from Night Market to Saltings, in the terminal and in the chart. Then the commit: "Compare peaks instead of every hour, it is faster", with its changed lines.](examples/blame/before-after.webp)
 
 Nobody planned that. A tidy-up commit made the tool faster, nothing crashed, and the answer changed. Every sentence in a Launch film points at the output that proves it, so git can be searched for the day a sentence stopped being true:
 
 ```console
 $ launch blame --film
 NOT TRUE  "One of these stops is busiest at 2 a.m."
-  true in     41829e0  Give the tooltip more room
-  false since d5cfe0d  Compare peaks instead of every hour, it is faster  (2026-11-14)
+  true in     fde0704  Give the tooltip more room
+  false since 6283427  Compare peaks instead of every hour, it is faster  (2026-11-14)
   changed    ridge.mjs  6 lines
 
 6 of 15 versions tried.
@@ -75,43 +175,6 @@ That is real output, shortened.
 
 How it compares with the tools we found, with links: [docs/research.md](docs/research.md).
 
-## Install
-
-You need Node 22.19 or newer, FFmpeg, and Chrome or Chromium. Filming a terminal also needs bash and python3, so on Windows use WSL.
-
-| For | Run |
-| --- | --- |
-| Any agent | `npx skills add leofdezzz/launch` |
-| Claude Code, as a plugin | `claude plugin marketplace add leofdezzz/launch`, then `claude plugin install launch@launch` |
-| Codex, as a plugin | `codex plugin marketplace add leofdezzz/launch`, then `codex plugin add launch@launch` |
-| By hand | Copy `skills/launch` into `~/.claude/skills/` or your project's `.agents/skills/` |
-
-The first time, the agent runs `launch setup`, which downloads the pinned runtime from npm, and `launch doctor`, which says what is missing on your machine. What we tested in each client, and what we did not: [docs/clients.md](docs/clients.md).
-
-## Use it
-
-Ask the way you would ask a person:
-
-> Make a 25-second launch film for ./my-project. The audience is developers.
-
-> Shorten the intro and make the result bigger.
-
-> Is our README video still true?
-
-> Which commit broke what our demo shows? Make me a before and after for the pull request.
-
-In Claude Code, `/launch ./my-project --audience developers --duration 25` does the same as the first one. Installed as a plugin, its full name is `/launch:launch`.
-
-The agent writes three small files in `launch/` inside your project, and you can edit all of them:
-
-| File | What it holds |
-| --- | --- |
-| `pitch.json` | two openings, scored for clarity, picture and proof, and why one won |
-| `demo.json` | what to run and film: commands, clicks, made-up data |
-| `film.json` | scenes, words, camera, look, and the proof behind each line |
-
-`takes/` keeps the sealed originals with revision, commands, exit codes, times and hashes. `cut/` is the HyperFrames project, `out/` the videos, and `report.html` shows every claim beside its evidence.
-
 ## Try it on the example
 
 [`examples/ridge`](examples/ridge) turns a CSV of made-up tram boardings into a chart and names the row that does not fit. Its film is in the repository, and you can make it again:
@@ -122,6 +185,8 @@ cd examples/ridge
 node ../../skills/launch/scripts/launch.mjs check --format all
 node ../../skills/launch/scripts/launch.mjs render --format all
 ```
+
+(`launch` in this README is short for `node skills/launch/scripts/launch.mjs`.)
 
 To film from nothing, replace the takes:
 
@@ -141,18 +206,25 @@ We gave Claude Code a repository it had not seen, `/launch:launch . --audience d
 
 [`examples/wont-start`](examples/wont-start) needs a feed address nobody has. Launch stops and writes [`BLOCKED.md`](examples/wont-start/launch/BLOCKED.md): what failed, what is missing, and which recording you could supply instead. It still renders the script, with "Pending capture" in the picture. It does not draw a fake board.
 
-## Keep a film honest in CI
+## Check your video in CI
+
+With `launch/` committed, this fails when a sentence in the video stops being true, and names the commit:
 
 ```yaml
 - uses: actions/checkout@v4
   with: { fetch-depth: 0 } # blame needs the history
-- run: npm ci --prefix skills/launch
-- run: node skills/launch/scripts/launch.mjs verify --dir examples/ridge/launch
+- uses: actions/setup-node@v4
+  with: { node-version: 22 }
+- run: sudo apt-get update && sudo apt-get install -y ffmpeg
+- run: |
+    git clone --depth 1 https://github.com/leofdezzz/launch "$RUNNER_TEMP/launch"
+    npm ci --prefix "$RUNNER_TEMP/launch/skills/launch"
+- run: node "$RUNNER_TEMP/launch/skills/launch/scripts/launch.mjs" verify --dir launch
 - if: failure()
-  run: node skills/launch/scripts/launch.mjs blame --dir examples/ridge/launch
+  run: node "$RUNNER_TEMP/launch/skills/launch/scripts/launch.mjs" blame --dir launch
 ```
 
-This repository does it on every push: [.github/workflows/test.yml](.github/workflows/test.yml).
+Add whatever your project needs to run. This repository checks its own example on every push: [.github/workflows/test.yml](.github/workflows/test.yml).
 
 ## Safety
 
@@ -164,7 +236,8 @@ This repository does it on every push: [.github/workflows/test.yml](.github/work
 
 ## Limits
 
-- No music, voice or sound. The films are made to work in silence.
+- No voice. The music is simple and synthetic, and the agent cannot hear it: listen once before you post. The films still work in silence.
+- Launch prepares the files. Posting them is up to you.
 - Terminal takes need bash and python3. Page takes need Chrome. Native and mobile apps need a recording you supply.
 - Text inside a supplied video cannot be read, so claims about it are marked "seen by a person" and `verify` cannot check them.
 - `verify` tests the claims and compares pictures. It does not judge whether the film is still a good one.

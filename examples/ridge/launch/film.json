@@ -2,6 +2,7 @@
   "title": "ridge",
   "promise": "One command finds the row in your CSV that does not fit.",
   "fps": 30,
+  "music": "bright",
   "length": {
     "wide": [
       20,
@@ -20,6 +21,12 @@
     "weight": 600,
     "tracking": "-0.005em",
     "leading": 0.98,
+    "vertical": {
+      "safe": [
+        0.12,
+        0.2
+      ]
+    },
     "fonts": [
       {
         "family": "Barlow Semi Condensed",

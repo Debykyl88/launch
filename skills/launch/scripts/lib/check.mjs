@@ -5,7 +5,8 @@ import { broken, ledger, loadTake, takesPrint } from './takes.mjs';
 import { claims } from './claims.mjs';
 import { mount } from './mount.mjs';
 import { findSecrets } from './secrets.mjs';
-import { hyperframes, probe, readJson, round, run } from './util.mjs';
+import { musicOf } from './music.mjs';
+import { hyperframes, probe, readJson, round, run, Stop } from './util.mjs';
 
 const LENGTH = { wide: [15, 45], vertical: [10, 60], loop: [6, 10] };
 const PHONE = 390; // CSS pixels across a common phone
@@ -63,6 +64,7 @@ export async function checkFilm(ws) {
     else if (r.why) warnings.push(`${r.scene}: "${r.text}" ${r.why}`);
   }
   const film = readJson(join(ws, 'film.json'));
+  try { musicOf(ws, film); } catch (e) { if (!(e instanceof Stop)) throw e; errors.push(`${e.message}. ${e.fix ?? ''}`); }
   const words = scenesOf(film, 'wide').flatMap((s) => [].concat(s.text ?? []).map((t) => t.text ?? t)).join('\n');
   for (const s of findSecrets(words)) errors.push(`film.json: on-screen text contains a possible ${s.kind}`);
   for (const id of Object.keys(ledger(ws))) {
@@ -77,10 +79,10 @@ export async function checkFilm(ws) {
   return { errors, warnings, claims: rows, takes: takesPrint(ws) };
 }
 
-/** Reads every frame of a finished file, so "it plays" is something we saw. */
+/** Reads every frame and all the sound of a finished file, so "it plays" is something we saw. */
 export function checkFile(path, expected) {
   const errors = [];
-  const r = run('ffmpeg', ['-v', 'error', '-nostdin', '-i', path, '-map', '0:v:0', '-f', 'null', '-']);
+  const r = run('ffmpeg', ['-v', 'error', '-nostdin', '-i', path, '-map', '0:v:0', '-map', '0:a?', '-f', 'null', '-']);
   if (r.status !== 0 || r.stderr.trim()) errors.push(`${path} does not decode cleanly: ${r.stderr.trim().split('\n')[0]}`);
   const p = probe(path);
   if (expected && Math.abs(p.duration - expected) > 0.1) errors.push(`${path} lasts ${round(p.duration, 2)} s, not ${expected}`);

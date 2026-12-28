@@ -10,8 +10,10 @@ const HELP = `launch ${VERSION}: a launch film your repository can prove
   launch setup                       install the pinned runtime (once)
   launch doctor                      what works on this machine
   launch scan <repo>                 read a repository without running it
-  launch new <repo> [--audience <who>] [--duration <s>]
+  launch new <repo> [--kind <k>] [--music <m>] [--audience <who>] [--duration <s>]
                                      start a workspace in <repo>/launch
+                                     kinds: launch, teaser, demo, feature
+                                     music: bright, drive, calm, none
   launch plan                        what filming would run, and a digest of it
   launch shoot --approve <digest>    film the takes in demo.json (--yes: it is your own code)
          [--retake <id>|all]         film one again; the old take is moved, not deleted
@@ -24,6 +26,7 @@ const HELP = `launch ${VERSION}: a launch film your repository can prove
   launch check [--format f]          proof, framing, text size, hashes, secrets
   launch render [--format f] [--draft] [--fps n]
                                      formats: wide, vertical, loop, all
+                                     with music and a cover, ready to post
   launch verify                      run the demo again: is the film still true?
   launch blame ["<words>"] [--since <commit>] [--film]
                                      which commit made a line false. --film shows it,
@@ -35,7 +38,7 @@ Run it inside the workspace, or pass --dir <workspace>.`;
 const { values: o, positionals: [command, ...args] } = parseArgs({
   allowPositionals: true,
   options: {
-    dir: { type: 'string' }, format: { type: 'string' }, audience: { type: 'string' }, duration: { type: 'string' }, approve: { type: 'string' }, yes: { type: 'boolean' },
+    dir: { type: 'string' }, format: { type: 'string' }, audience: { type: 'string' }, kind: { type: 'string' }, music: { type: 'string' }, duration: { type: 'string' }, approve: { type: 'string' }, yes: { type: 'boolean' },
     // A plain switch for import, which already names its take.
     retake: process.argv.includes('import') ? { type: 'boolean' } : { type: 'string', multiple: true }, by: { type: 'string' }, note: { type: 'string' }, licence: { type: 'string' }, phone: { type: 'boolean' }, at: { type: 'string' }, force: { type: 'boolean' },
     draft: { type: 'boolean' }, since: { type: 'string' }, film: { type: 'boolean' }, fps: { type: 'string' }, json: { type: 'boolean' }, help: { type: 'boolean', short: 'h' }, version: { type: 'boolean' },
@@ -63,6 +66,7 @@ const commands = {
     const [a, b] = process.versions.node.split('.').map(Number);
     if (a < 22 || (a === 22 && b < 19)) throw new Stop(`Node ${process.versions.node} is too old`, 'HyperFrames needs Node 22.19 or newer.');
     const r = spawnSync('npm', ['ci', '--omit=dev', '--no-fund', '--no-audit'], { cwd: SKILL, stdio: 'inherit', env: { ...process.env, PUPPETEER_SKIP_DOWNLOAD: '1' }, shell: process.platform === 'win32' });
+    if (r.error?.code === 'ENOENT') throw new Stop('npm is not installed', 'Some systems package it apart from Node. Install npm, then run `launch setup` again.');
     if (r.status !== 0) throw new Stop('npm could not install the runtime', `Run \`npm ci\` in ${SKILL} and read its message.`);
     // HyperFrames ships its own skills. Some agents look for SKILL.md at any depth and would add them behind the user's back.
     const inner = join(SKILL, 'node_modules/hyperframes/dist/skills');
@@ -88,18 +92,24 @@ const commands = {
   },
   async new() {
     const { scan } = await import('./lib/scan.mjs');
+    const { KINDS } = await import('./lib/kinds.mjs');
+    const { MOODS } = await import('./lib/music.mjs');
+    const kind = o.kind ?? 'launch', K = Object.hasOwn(KINDS, kind) && KINDS[kind], music = o.music ?? K.music;
+    if (!K) throw new Stop(`kind "${kind}" is unknown`, `Use ${Object.keys(KINDS).join(', ')}.`);
+    if (music !== 'none' && !Object.hasOwn(MOODS, music)) throw new Stop(`music "${music}" is unknown`, `Use ${Object.keys(MOODS).join(', ')} or none. A file of your own goes in film.json.`);
     const s = scan(args[0] ?? '.'), ws = o.dir ? resolve(o.dir) : join(s.repo, 'launch');
     if (existsSync(join(ws, 'film.json'))) throw new Stop(`${near(ws)} already has a film`, 'Edit it, or pass --dir for another workspace.');
     mkdirSync(ws, { recursive: true });
-    const seconds = Number(o.duration ?? 25);
+    const seconds = Number(o.duration ?? K.seconds), length = [Math.max(5, seconds - K.spread), seconds + K.spread];
+    if (!(seconds > 0)) throw new Stop(`duration "${o.duration}" is not a number of seconds`);
     writeJson(join(ws, 'pitch.json'), {
-      audience: o.audience ?? 'someone who just opened the README', problem: '', action: '', result: '',
+      kind, audience: o.audience ?? 'someone who just opened the README', problem: '', action: '', result: '',
       openings: [{ line: '', firstFrame: '', clarity: 0, visual: 0, provable: 0 }, { line: '', firstFrame: '', clarity: 0, visual: 0, provable: 0 }], chosen: 0, why: '', close: '',
     });
     writeJson(join(ws, 'demo.json'), { repo: relative(ws, s.repo) || '.', setup: [], takes: {} });
-    writeJson(join(ws, 'film.json'), { title: s.name, promise: '', length: { wide: [Math.max(5, seconds - 5), seconds + 5] }, look: {}, scenes: [], loop: { scenes: [] } });
+    writeJson(join(ws, 'film.json'), { title: s.name, promise: '', length: { wide: length, vertical: length }, music, look: { vertical: { safe: [0.12, 0.2] } }, scenes: [], loop: { scenes: [] } });
     write(join(ws, '.gitignore'), 'cut/*/assets/\ncut/*/.hyperframes/\nout/.*\nout/sheet-*\nout/work-*\ntakes/_outtakes/\n');
-    console.log(`${near(ws)} is ready.\n  pitch.json  two openings, and why one won\n  demo.json   what to film\n  film.json   the script: scenes, words, camera\nFormats of all three: ${join(SKILL, 'references')}`);
+    console.log(`${near(ws)} is ready: ${kind}, about ${seconds} s, music ${music}.\n  pitch.json  two openings, and why one won\n  demo.json   what to film\n  film.json   the script: scenes, words, camera\nFormats of all three: ${join(SKILL, 'references')}`);
   },
   async plan() {
     const { planShoot, printPlan } = await import('./lib/shoot.mjs');
@@ -157,7 +167,9 @@ const commands = {
     const ws = workspace();
     for (const f of formats(ws)) {
       const r = await render(ws, f, { draft: o.draft, force: o.force, fps: o.fps, say });
-      say(`${near(r.file)}  ${round(r.duration, 2)} s, ${r.width} x ${r.height}, ${round(r.bytes / 1e6, 1)} MB, every frame decodes`);
+      say(`${near(r.file)}\n  ${round(r.duration, 2)} s, ${r.width} x ${r.height}, ${round(r.bytes / 1e6, 1)} MB, every frame decodes`);
+      if (r.music) say(`  music  ${r.music.file ?? r.music.mood}${r.music.bpm ? `, ${r.music.bpm} bpm` : ''}, ${round(r.lufs, 1)} LUFS`);
+      if (r.cover) say(`  cover  ${near(r.cover)}`);
       if (r.webp) say(`${near(r.webp)}  ${round(r.webpBytes / 1e6, 1)} MB for the README. Last and first frame match ${round(r.seam * 100, 1)}%`);
       if (r.pending.length) say(`This is an animatic: ${r.pending.map((p) => p.take).join(', ')} still to film.`);
     }
