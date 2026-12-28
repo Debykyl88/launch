@@ -1,0 +1,10 @@
+* text=auto eol=lf
+*.cast -text
+**/takes/** -text linguist-generated
+**/cut/** linguist-generated
+**/report.html linguist-generated
+**/report.json linguist-generated
+*.mp4 binary
+*.webp binary
+*.png binary
+*.woff2 binary

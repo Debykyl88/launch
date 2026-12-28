@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { existsSync, mkdirSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { parseArgs } from 'node:util';
@@ -61,6 +61,9 @@ const commands = {
     if (a < 22 || (a === 22 && b < 19)) throw new Stop(`Node ${process.versions.node} is too old`, 'HyperFrames needs Node 22.19 or newer.');
     const r = spawnSync('npm', ['ci', '--omit=dev', '--no-fund', '--no-audit'], { cwd: SKILL, stdio: 'inherit', env: { ...process.env, PUPPETEER_SKIP_DOWNLOAD: '1' }, shell: process.platform === 'win32' });
     if (r.status !== 0) throw new Stop('npm could not install the runtime', `Run \`npm ci\` in ${SKILL} and read its message.`);
+    // HyperFrames ships its own skills. Some agents look for SKILL.md at any depth and would add them behind the user's back.
+    const inner = join(SKILL, 'node_modules/hyperframes/dist/skills');
+    if (existsSync(inner)) for (const d of readdirSync(inner)) rmSync(join(inner, d, 'SKILL.md'), { force: true });
     return commands.doctor();
   },
   doctor() {

@@ -125,6 +125,10 @@
     "chart": {
       "kind": "supplied",
       "shows": "first pass: the chart"
+    },
+    "ridge-tall": {
+      "kind": "supplied",
+      "shows": "the vertical film from the first pass"
     }
   }
 }

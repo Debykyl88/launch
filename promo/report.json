@@ -1,12 +1,12 @@
 {
   "title": "Launch",
   "promise": "A launch film your repo can prove.",
-  "made": "2026-12-28T00:16:25.573Z",
+  "made": "2026-12-28T00:32:01.574Z",
   "tools": {
     "launch": "0.1.0",
     "hyperframes": "0.10.79"
   },
-  "takesFingerprint": "c50e17be5e02",
+  "takesFingerprint": "61586a04c708",
   "verdict": null,
   "claims": [
     {
@@ -54,19 +54,25 @@
   "outputs": [
     {
       "file": "launch.mp4",
-      "sha256": "e1caceccd8ef01917bad8167a7cc17b80e26a2864bde8d7e1b445da58d38a6eb",
+      "sha256": "ca580b32893c3e5aa846371305acc958cd8d03e4867381321f42af1ea38bb1ba",
       "duration": 29.4,
       "size": "1920 x 1080"
     },
     {
+      "file": "launch-vertical.mp4",
+      "sha256": "60b61136f8b1cb94c2cc7bae63e304a2dc64dc9a93d21fa3a019df143f35cc58",
+      "duration": 29.4,
+      "size": "1080 x 1920"
+    },
+    {
       "file": "launch-loop.mp4",
-      "sha256": "684a8d4f4f1f98d89d44acddceefa292a4b3efa7729d11df4e79616213f86cba",
+      "sha256": "166ec85a6dd627ebf4801bf1b10a3e1a5457b805dbe2b254bd6d763ddebc46db",
       "duration": 8.3,
       "size": "1920 x 1080"
     },
     {
       "file": "launch-loop.webp",
-      "sha256": "b90854f654d1a0c2b973b3eb6b72e08eb6ca97b140a1f91943acb41f1c85fa44"
+      "sha256": "1947089cb8a68f73d4f1af5f5ece86679f3ba9a6584336b86500e87ec0139886"
     }
   ],
   "takes": [
@@ -264,6 +270,23 @@
         "footage.mp4": "f7c1604fc0346f0ad0a3bcbeb414aefe62e0f79ad12e77527af5144a034fb4d9",
         "original.mp4": "832bdcce6116aebb74915e75ff0f56a7ca5002c840de1c4746635e758a6e6bae",
         "take.json": "87c51a54701e813a8bd5931fb8419661abbbe2bef697b2ecf9d29d010504351e"
+      }
+    },
+    {
+      "id": "ridge-tall",
+      "kind": "video",
+      "source": "supplied",
+      "filmed": null,
+      "revision": null,
+      "commands": [],
+      "duration": 4.6,
+      "by": "Launch, first pass on examples/ridge",
+      "licence": "MIT, this repository",
+      "note": "4.6 s of the first pass's vertical film, from 11.2 s",
+      "files": {
+        "footage.mp4": "d15bbda8563303237a0cc09e121454b71c367de6b776c09f34e9d19a7a2e4f4b",
+        "original.mp4": "f770f6a0ab07d15f0f5c5b3223b96e9480194ae20e274181f4cc3ed8f7c2699b",
+        "take.json": "bb51313edb4aaee66f8e6f3da117fba2013c61160216863fd50c57a9a2979338"
       }
     }
   ]

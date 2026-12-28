@@ -31,3 +31,7 @@ launch shoot --yes --retake all
 - The README in the opening is ridge's own file shown as a plain page by `readme-page.mjs`. It is not a picture of GitHub.
 - "ridge" and its tram data are made up for this repository.
 - The change that makes the film false (one row removed from the CSV) is made on camera, on purpose.
+
+## Other pictures
+
+`social.html` is the 1280 x 640 card for links to this repository. Screenshot it at that size after editing; the current one is `out/social-preview.png`. Its terminal lines are quoted from a real `launch verify`, with the ones in between left out.

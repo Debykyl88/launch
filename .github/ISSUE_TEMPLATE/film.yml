@@ -1,0 +1,12 @@
+name: Show your film
+description: You made one with Launch and want to share it
+labels: [film]
+body:
+  - type: input
+    attributes:
+      label: Link to the film or its repository
+    validations: { required: true }
+  - type: textarea
+    attributes:
+      label: What did you have to fix by hand?
+      description: The most useful answer you can give.

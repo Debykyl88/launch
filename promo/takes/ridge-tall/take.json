@@ -1,0 +1,15 @@
+{
+  "kind": "video",
+  "source": "supplied",
+  "by": "Launch, first pass on examples/ridge",
+  "note": "4.6 s of the first pass's vertical film, from 11.2 s",
+  "licence": "MIT, this repository",
+  "filmed": null,
+  "original": "ridge-tall.mp4",
+  "file": "footage.mp4",
+  "size": [
+    1080,
+    1920
+  ],
+  "duration": 4.6
+}

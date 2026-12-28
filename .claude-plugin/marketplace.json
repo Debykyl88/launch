@@ -1,5 +1,19 @@
 {
   "name": "launch",
-  "owner": { "name": "Launch contributors" },
-  "plugins": [{ "name": "launch", "source": "./", "description": "Films your repo doing what it says, cuts it into an editable launch video, and tells you when the video stops being true.", "category": "development", "license": "MIT" }]
+  "owner": {
+    "name": "leopicatoste",
+    "url": "https://github.com/leopicatoste"
+  },
+  "plugins": [
+    {
+      "name": "launch",
+      "source": "./",
+      "description": "Films your repo doing what it says, cuts it into an editable launch video, and tells you when the video stops being true.",
+      "category": "development",
+      "license": "MIT"
+    }
+  ],
+  "metadata": {
+    "description": "Films your repo doing what it says, cuts it into an editable launch video, and tells you when the video stops being true."
+  }
 }

@@ -76,5 +76,13 @@
       "original.mp4": "832bdcce6116aebb74915e75ff0f56a7ca5002c840de1c4746635e758a6e6bae",
       "take.json": "87c51a54701e813a8bd5931fb8419661abbbe2bef697b2ecf9d29d010504351e"
     }
+  },
+  "ridge-tall": {
+    "sealed": "2026-12-28T00:27:47.938Z",
+    "files": {
+      "footage.mp4": "d15bbda8563303237a0cc09e121454b71c367de6b776c09f34e9d19a7a2e4f4b",
+      "original.mp4": "f770f6a0ab07d15f0f5c5b3223b96e9480194ae20e274181f4cc3ed8f7c2699b",
+      "take.json": "bb51313edb4aaee66f8e6f3da117fba2013c61160216863fd50c57a9a2979338"
+    }
   }
 }

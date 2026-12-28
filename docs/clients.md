@@ -10,6 +10,7 @@ Tried on Linux in December 2026, with Node 22.24. One run each, so read it as "t
 | Claude Code 2.1.358, project skill | Copied to `.claude/skills/launch`, then `/launch` with a question about its contents | Loaded |
 | Codex CLI 0.180.0, plugin | `codex plugin marketplace add`, `codex plugin add launch@launch`, then `codex debug prompt-input` | Installed, and the skill is in the prompt Codex builds |
 | Codex CLI 0.180.0, repository skill | Copied to `.agents/skills/launch`, then `codex debug prompt-input` | Found |
+| `npx skills add`, for Claude Code and Codex | Installed from a local copy of this repository | Found and installed for both, and Codex lists it |
 | Codex, making a film | Not tested: we had no signed-in Codex | Unknown |
 | Cursor, Copilot, Gemini CLI and others | Not tested | The skill needs only a file to read and a shell |
 

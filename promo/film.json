@@ -98,7 +98,57 @@
         "size": 132,
         "place": "left",
         "at": 4.9,
-        "voice": true
+        "voice": true,
+        "vertical": {
+          "place": "top-left",
+          "size": 150
+        }
+      },
+      "vertical": {
+        "shots": [
+          {
+            "take": "ridge-tall",
+            "until": 3.7,
+            "camera": [
+              {
+                "on": "screen",
+                "fit": "cover"
+              }
+            ],
+            "keep": false
+          },
+          {
+            "take": "readme",
+            "from": "end",
+            "at": 3.7,
+            "insert": {
+              "into": "film",
+              "take": "ridge-loop",
+              "from": 0.6,
+              "loop": true
+            },
+            "camera": [
+              {
+                "on": "film",
+                "fill": 1.15
+              },
+              {
+                "at": 3.9,
+                "over": 1.2,
+                "on": "screen",
+                "into": [
+                  0.06,
+                  0.27,
+                  0.88,
+                  0.73
+                ],
+                "fill": 1
+              }
+            ],
+            "keep": false,
+            "pointer": false
+          }
+        ]
       }
     },
     {
@@ -132,7 +182,15 @@
               "on": "/^takes +\\w+/",
               "at": 4.1
             }
-          ]
+          ],
+          "vertical": {
+            "place": [
+              0.06,
+              0.27,
+              0.88,
+              0.24
+            ]
+          }
         },
         {
           "take": "csv",
@@ -150,7 +208,15 @@
               "fill": 0.9
             }
           ],
-          "keep": false
+          "keep": false,
+          "vertical": {
+            "place": [
+              0.06,
+              0.53,
+              0.88,
+              0.28
+            ]
+          }
         },
         {
           "take": "run",
@@ -170,7 +236,15 @@
               "fill": 0.8
             }
           ],
-          "keep": false
+          "keep": false,
+          "vertical": {
+            "place": [
+              0.06,
+              0.53,
+              0.88,
+              0.28
+            ]
+          }
         },
         {
           "take": "chart",
@@ -188,7 +262,15 @@
               "fit": "cover"
             }
           ],
-          "keep": false
+          "keep": false,
+          "vertical": {
+            "place": [
+              0.06,
+              0.53,
+              0.88,
+              0.28
+            ]
+          }
         }
       ],
       "text": {
@@ -199,6 +281,9 @@
         "proof": {
           "take": "shoot",
           "match": "/^sealed +chart/"
+        },
+        "vertical": {
+          "size": 112
         }
       }
     },
@@ -234,7 +319,15 @@
               "from": 0.5
             }
           ],
-          "speed": 1.15
+          "speed": 1.15,
+          "vertical": {
+            "place": [
+              0.06,
+              0.27,
+              0.88,
+              0.24
+            ]
+          }
         },
         {
           "take": "ridge-film",
@@ -251,7 +344,15 @@
               "fit": "cover"
             }
           ],
-          "keep": false
+          "keep": false,
+          "vertical": {
+            "place": [
+              0.06,
+              0.53,
+              0.88,
+              0.28
+            ]
+          }
         },
         {
           "take": "ridge-retitled",
@@ -269,7 +370,15 @@
               "fit": "cover"
             }
           ],
-          "keep": false
+          "keep": false,
+          "vertical": {
+            "place": [
+              0.06,
+              0.53,
+              0.88,
+              0.28
+            ]
+          }
         }
       ],
       "text": {
@@ -280,6 +389,9 @@
         "proof": {
           "take": "retitle",
           "match": "/^takes +[0-9a-f]{12}$/"
+        },
+        "vertical": {
+          "size": 112
         }
       }
     },
@@ -305,7 +417,16 @@
               560,
               200
             ],
-            "fill": 0.86
+            "fill": 0.86,
+            "vertical": {
+              "on": [
+                24,
+                24,
+                456,
+                200
+              ],
+              "fill": 0.9
+            }
           },
           {
             "at": 3.2,
@@ -318,7 +439,17 @@
               0.05,
               1,
               0.6
-            ]
+            ],
+            "vertical": {
+              "on": "/NOT TRUE.*/",
+              "fill": 0.93,
+              "into": [
+                0,
+                0.1,
+                1,
+                0.6
+              ]
+            }
           }
         ],
         "marks": [
@@ -333,7 +464,15 @@
             "on": "/NOT TRUE.*/",
             "from": 4.2
           }
-        ]
+        ],
+        "vertical": {
+          "place": [
+            0,
+            0.27,
+            1,
+            0.5
+          ]
+        }
       },
       "text": {
         "text": "When your demo stops\nbeing true, it tells you.",
@@ -343,6 +482,9 @@
         "proof": {
           "take": "stale",
           "match": "The film is out of date"
+        },
+        "vertical": {
+          "size": 100
         }
       }
     },
@@ -358,7 +500,11 @@
           "place": "bottom",
           "at": 0.9,
           "margin": 0.165,
-          "voice": true
+          "voice": true,
+          "vertical": {
+            "margin": 0.305,
+            "size": 56
+          }
         },
         {
           "id": "type",
@@ -368,7 +514,11 @@
           "at": 1.2,
           "style": "font-family:'Commit Mono';font-weight:700;letter-spacing:-0.03em",
           "voice": true,
-          "margin": 0.085
+          "margin": 0.085,
+          "vertical": {
+            "margin": 0.255,
+            "size": 62
+          }
         }
       ]
     }
@@ -437,6 +587,5 @@
         ]
       }
     ]
-  },
-  "vertical": false
+  }
 }

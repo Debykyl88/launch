@@ -1,18 +1,26 @@
 # Launch
 
+**A launch video that tells you when it stops being true.**
+
 ![Launch films ridge, a small tool that turns a CSV into a chart. The camera pulls back and the film is playing in ridge's own README.](promo/out/launch-loop.webp)
 
-An agent skill that runs your project, films what really happens, and cuts it into a launch video you can edit. When the project changes, it tells you which sentence in the video is no longer true.
+Launch is a skill for Claude Code, Codex and other coding agents. It runs your project, films what really happens and cuts it into a launch video you can edit. When the project changes, it tells you which sentence in the video is no longer true.
 
-```text
-/launch ./my-project --audience developers --duration 25
+```bash
+npx skills add leopicatoste/launch
 ```
 
-You get a horizontal MP4, a silent loop for the README, a recomposed vertical cut, and the editable [HyperFrames](https://github.com/heygen-com/hyperframes) project behind them. [Watch the 29-second film](promo/out/launch.mp4). Launch made it, and the loop above too.
+Then ask your agent:
+
+> Make a 25-second launch film for this repo. The audience is developers.
+
+You get a horizontal MP4, a vertical one, a silent loop for the README, and the editable [HyperFrames](https://github.com/heygen-com/hyperframes) project behind them.
+
+**[Watch the 29-second film](promo/out/launch.mp4)** ([vertical](promo/out/launch-vertical.mp4)). Launch made it, and the loop above too.
 
 ## What is different
 
-Plenty of skills make good-looking product videos. Most of them redraw your product. Launch never shows output or an interface it did not film. Terminal recordings are set again in sharp type and in the film's colours, letter for letter; waiting time can be shortened, and `check` says where.
+Plenty of skills make good-looking product videos. Many of them redraw your product. Launch never shows output or an interface it did not film. Terminal recordings are set again in sharp type and in the film's colours, letter for letter; waiting time can be shortened, and `check` says where.
 
 - **Every claim points at a take.** "One of these stops is busiest at 2 a.m." is tied to the line your program printed. If no take contains it, `launch check` fails.
 - **The film can go stale, and it says so.** `launch verify` runs the demo again and exits with 1 when a sentence no longer holds. Put it in CI next to your tests.
@@ -40,51 +48,20 @@ How it compares with the tools we found, with links: [docs/research.md](docs/res
 
 You need Node 22.19 or newer, FFmpeg, and Chrome or Chromium. Filming a terminal also needs bash and python3, so on Windows use WSL.
 
-This repository has no public address yet, so the commands below start from a local copy.
+| For | Run |
+| --- | --- |
+| Any agent | `npx skills add leopicatoste/launch` |
+| Claude Code, as a plugin | `claude plugin marketplace add leopicatoste/launch`, then `claude plugin install launch@launch` |
+| Codex, as a plugin | `codex plugin marketplace add leopicatoste/launch`, then `codex plugin add launch@launch` |
+| By hand | Copy `skills/launch` into `~/.claude/skills/` or your project's `.agents/skills/` |
 
-**Claude Code**, as a plugin:
-
-```bash
-claude plugin marketplace add ./launch
-claude plugin install launch@launch
-```
-
-or as a personal skill:
-
-```bash
-mkdir -p ~/.claude/skills && cp -R launch/skills/launch ~/.claude/skills/
-```
-
-**Codex**, as a plugin:
-
-```bash
-codex plugin marketplace add ./launch
-codex plugin add launch@launch
-```
-
-or as a skill in one repository:
-
-```bash
-mkdir -p .agents/skills && cp -R /path/to/launch/skills/launch .agents/skills/
-```
-
-Then, once, in the folder where the skill ended up. This downloads the pinned runtime from npm:
-
-```bash
-node scripts/launch.mjs setup
-```
-
-```bash
-node scripts/launch.mjs doctor
-```
-
-**Any other agent** that can read files and run commands: give it `skills/launch/SKILL.md` and ask in plain words. Exactly what we tested in each client is in [docs/clients.md](docs/clients.md).
+The first time, the agent runs `launch setup`, which downloads the pinned runtime from npm, and `launch doctor`, which says what is missing on your machine. What we tested in each client, and what we did not: [docs/clients.md](docs/clients.md).
 
 ## Use it
 
 Ask the way you would ask a person:
 
-> Make a 25-second launch film for this repo. The audience is developers.
+> Make a 25-second launch film for ./my-project. The audience is developers.
 
 > Shorten the intro and make the result bigger.
 
